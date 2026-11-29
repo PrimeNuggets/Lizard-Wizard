@@ -876,6 +876,14 @@ MonoBehaviour:
   stickSensitivity: 180
   cameraPitch: {fileID: 2261183586174062863}
   maxLookAngle: 75
+  cameraBlockLayers:
+    serializedVersion: 2
+    m_Bits: 73
+  cameraRadius: 0.08
+  snoutBlockLayers:
+    serializedVersion: 2
+    m_Bits: 73
+  snoutRadius: 0.03
   firePosition: {fileID: 7235272817771240344}
   spells:
   - {fileID: 11400000, guid: c69a926d0ac37844aba9f4c6f40025d9, type: 2}
@@ -932,6 +940,7 @@ MonoBehaviour:
   HeartShieldIcon: {fileID: 8975901894897234988}
   HeartFrailIcon: {fileID: 6776991366430144080}
   HeartBrokenIcon: {fileID: 2203998472110726321}
+  HeartDamagedIcon: {fileID: 8530809314980573504}
 --- !u!114 &6188666030728164474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1194,7 +1203,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2323715821579307739
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1323,9 +1332,9 @@ RectTransform:
   - {fileID: 3265150898736770250}
   - {fileID: 3221784058775120316}
   - {fileID: 7583910361768008976}
-  - {fileID: 2295374074133348300}
   - {fileID: 29509356935827058}
   - {fileID: 2323715821579307739}
+  - {fileID: 2295374074133348300}
   - {fileID: 7673132318418715207}
   - {fileID: 4223196777308300380}
   m_Father: {fileID: 4967593459896940854}
@@ -2071,8 +2080,8 @@ RectTransform:
   m_GameObject: {fileID: 6394477654413756256}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 4776730785077290593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

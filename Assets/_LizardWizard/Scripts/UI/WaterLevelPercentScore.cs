@@ -250,6 +250,7 @@ public class WaterLevelPercentScore : MonoBehaviour
         if (Water() > WaterNearEmptyValue) DisplayShield();
         if (Water() <= 0 && !IsHeartShieldBroken) DisplayHealth();
         if (Water() <= 0 && IsHeartShieldBroken) DisplayEmptyHealth();
+        DisplayDamagedHealth();
         StartCoroutine(HeartIconDisplayTimer(time / 60f));
     }
 
@@ -270,12 +271,13 @@ public class WaterLevelPercentScore : MonoBehaviour
 
         yield return new WaitForSeconds(TimerDuration);
 
-        //HideHealthGraphics();
+        HideHealthGraphics();
     }
 
     
     public void HideHealthGraphics()
     {
+        /*
         if (Water() > WaterNearEmptyValue)
         {
             HeartShieldIcon.gameObject.SetActive(false);
@@ -288,7 +290,9 @@ public class WaterLevelPercentScore : MonoBehaviour
         {
             HeartBrokenIcon.gameObject.SetActive(false);
         }
-        
+
+        */
+        HeartDamagedIcon.gameObject.SetActive(false);
     } 
 
 }

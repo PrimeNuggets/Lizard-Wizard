@@ -532,6 +532,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1139119037}
   m_CullTransparentMesh: 1
+--- !u!64 &251429532 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 749466168206467518, guid: 3cbfc880b4b9a084fbc3d98c3d48f005, type: 3}
+  m_PrefabInstance: {fileID: 8949521265689774067}
+  m_PrefabAsset: {fileID: 0}
 --- !u!222 &254001183
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -540,17 +545,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1919027136}
   m_CullTransparentMesh: 1
---- !u!114 &268415846 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8530809314980573504, guid: 7628744b3a6ddc0418dc51481baa85cd, type: 3}
-  m_PrefabInstance: {fileID: 2694692293406466300}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!224 &307270373
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7050,9 +7044,9 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1015099657600050311, guid: 7628744b3a6ddc0418dc51481baa85cd, type: 3}
-      propertyPath: HeartDamagedIcon
+      propertyPath: OasisCollider
       value: 
-      objectReference: {fileID: 268415846}
+      objectReference: {fileID: 251429532}
     - target: {fileID: 2309034614299963382, guid: 7628744b3a6ddc0418dc51481baa85cd, type: 3}
       propertyPath: questRunner
       value: 
