@@ -78,6 +78,13 @@ public class ProjectileCollider : AttackCollider
             attack.drainWater
         );
         //=========================================
+        // Aggro
+        //=========================================
+        if (damage > 0f && otherData.entObj.TryGetComponent(out EnemyAI victim))
+        {
+            victim.RecieveAggro(entity);
+        }
+        //=========================================
         // Knockback
         //=========================================
         if (!attack.flags.Contains("no_flinch")) {

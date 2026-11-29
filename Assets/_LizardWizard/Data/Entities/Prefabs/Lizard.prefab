@@ -418,7 +418,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.05
   far clip plane: 1000
   field of view: 60
   orthographic: 0
@@ -876,7 +876,7 @@ MonoBehaviour:
   stickSensitivity: 180
   cameraPitch: {fileID: 2261183586174062863}
   maxLookAngle: 75
-  firePosition: {fileID: 1382476531751593656}
+  firePosition: {fileID: 7235272817771240344}
   spells:
   - {fileID: 11400000, guid: c69a926d0ac37844aba9f4c6f40025d9, type: 2}
   - {fileID: 11400000, guid: 0c4e938fba894fe4dbedc46f9c291568, type: 2}
@@ -894,14 +894,14 @@ MonoBehaviour:
     m_Bits: 8
   checkThresholds:
   - name: Perfect
-    min: -10
-    max: 10
+    min: -20
+    max: 20
   - name: Good
-    min: -25
-    max: 25
+    min: -35
+    max: 35
   - name: Ok
-    min: -50
-    max: 50
+    min: -60
+    max: 60
   - name: Bad
     min: -180
     max: 180

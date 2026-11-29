@@ -26,6 +26,17 @@ public class Player : MonoBehaviour
             [SerializeField, LabelOverride("Stick Sensitivity"), Tooltip("Degrees per second at full tilt")] float stickSensitivity = 180f; //-- controller look
             [SerializeField] private Transform cameraPitch;
             [SerializeField] private float maxLookAngle = 75f;
+            //-- camera collision so it doesn't end up inside rocks
+            [SerializeField, Tooltip("What the camera bumps into")] private LayerMask cameraBlockLayers = (1 << 0) | (1 << 3) | (1 << 6); //-- Default, Ground, Props
+            [SerializeField] private float cameraRadius = 0.08f;
+            private Vector3 cameraRestPos;
+            private float cameraDist = float.MaxValue;
+            private readonly RaycastHit[] cameraHits = new RaycastHit[8];
+            //-- capsule is too thin to stop the head, so the snout gets its own wall check
+            [SerializeField, Tooltip("What the snout can't go into")] private LayerMask snoutBlockLayers = (1 << 0) | (1 << 3) | (1 << 6); //-- Default, Ground, Props
+            [SerializeField] private float snoutRadius = 0.03f;
+            private Transform snout;
+            private readonly RaycastHit[] snoutHits = new RaycastHit[8];
         #endregion
         //=========================================
         #region Movement
@@ -38,6 +49,7 @@ public class Player : MonoBehaviour
             //-- trick boost: land a full flip = short speed burst that fades out
             private const float TrickBoostDuration = 0.45f;
             private const float TrickBoostSpeed = 17f;
+            private float trickBoostSpeed = TrickBoostSpeed;
             private float trickBoostRemaining;
             private Vector3 trickBoostDirection;
             private bool trickBoostAppliedThisTick;
@@ -135,6 +147,11 @@ public class Player : MonoBehaviour
         #endregion
         //=========================================================
         #region Camera
+            cameraRestPos = cameraPitch.localPosition;
+            foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "Snout") { snout = t; break; }
+            }
             pitch = cameraPitch.localEulerAngles.x;
             if (pitch > 180f)
                 pitch -= 360f;
@@ -241,9 +258,9 @@ public class Player : MonoBehaviour
             if (IsTrickBoosting)
             {
                 trickBoostAppliedThisTick = true;
-                boostVelocity = trickBoostDirection * (TrickBoostSpeed * trickBoostRemaining / TrickBoostDuration);
+                boostVelocity = trickBoostDirection * (trickBoostSpeed * trickBoostRemaining / TrickBoostDuration);
                 trickBoostRemaining = Mathf.Max(0f, trickBoostRemaining - Time.fixedDeltaTime);
-            }
+            } else trickBoostSpeed = TrickBoostSpeed;
             entityData.ApplyMove(move, jumpPressed && entityData.ctrl, cameraRef.transform, boostVelocity);
 
             Vector3 movement = transform.position - previousPosition;
@@ -261,19 +278,8 @@ public class Player : MonoBehaviour
 
             bool landed = !wasGrounded && entityData.entChar.isGrounded;
 
-            //-- clean flip landing = boost + sand puff + rumble + text
-            if (landed && entityData.ctrl && lizardAnimation != null && lizardAnimation.ConsumeCleanTrickLanding())
-            {
-                //-- boost the way we're moving, or where the camera faces if we landed standing still
-                Vector3 boostDirection = movement.sqrMagnitude > 0.0001f
-                    ? movement.normalized
-                    : Vector3.ProjectOnPlane(cameraRef.transform.forward, Vector3.up).normalized;
-                trickBoostDirection = boostDirection;
-                trickBoostRemaining = TrickBoostDuration;
-                lizardAnimation.PlayTrickLanding(boostDirection);
-                GetComponent<ControllerHaptics>()?.Play(0.7f, 0.45f, 0.19f);
-                menu?.ShowTrickBoost();
-            }
+            bool trickBoostCheck = true;
+            int trickLandingCheck = 0;
 
             if (landed && jumped)
             {
@@ -283,8 +289,44 @@ public class Player : MonoBehaviour
                     if (threshIndex != -1)
                     {
                         Debug.Log($"{landing.GameObject().name}: {checkThresholds[threshIndex].name} landing");
+                        switch (checkThresholds[threshIndex].name)
+                        {
+                            case "Perfect":
+                                trickLandingCheck += 2; //Max 4
+                                break;
+                            case "Good":
+                                trickLandingCheck += 1; //Max 2
+                                break;
+                            case "Ok":
+                                break;
+                            default:
+                                trickLandingCheck -= 1; //Min -2
+                                trickBoostCheck = false;
+                                break;
+                        }
                     }
                 }
+            }
+            trickBoostCheck &= trickLandingCheck > 0; //If no foot has a bad landing & landing score > 0
+
+            //-- half+ flip landing = boost + sand puff + rumble + text
+            lizardAnimation.SampleSpinProgress();
+            if (trickBoostCheck && lizardAnimation != null && lizardAnimation.spinProgress >= 0.5f)
+            {
+                //-- boost the way we're moving, or where the camera faces if we landed standing still
+                Vector3 boostDirection = movement.sqrMagnitude > 0.0001f
+                    ? movement.normalized
+                    : Vector3.ProjectOnPlane(cameraRef.transform.forward, Vector3.up).normalized;
+                trickBoostDirection = boostDirection;
+                trickBoostRemaining = TrickBoostDuration;
+
+                //Trick Speed Mod
+                trickBoostSpeed *= lizardAnimation.spinProgress;
+                trickBoostSpeed *= 1f + (float)trickLandingCheck / 10f; //2 Perfects == 1.4x Speed
+
+                lizardAnimation.PlayTrickLanding(boostDirection);
+                GetComponent<ControllerHaptics>()?.Play(0.7f, 0.45f, 0.19f);
+                menu?.ShowTrickBoost();
             }
             //NOTE: This implementation of a 'released' function hypothetically might miss sometimes.
             //Stress testing i havent gotten it to miss yet, but if it starts missing(esp in high framerate) try changing updateMode to FixedUpdate
@@ -302,6 +344,56 @@ public class Player : MonoBehaviour
             //-- keep the slide pose during the boost even if we bounce off a dune for a frame
             if (IsTrickBoosting && entityData.animator != null) entityData.animator.SetBool("Grounded", true);
         #endregion
+        KeepSnoutOutOfWalls();
+        KeepCameraOutOfWalls();
+    }
+    //-- idle leans the head forward into walls, push the lizard back if the snout would go in
+    void KeepSnoutOutOfWalls()
+    {
+        if (snout == null || entityData == null || entityData.entChar == null) return;
+        CharacterController cc = entityData.entChar;
+        Vector3 center = transform.TransformPoint(cc.center);
+        Vector3 toSnout = snout.position - center;
+        toSnout.y = 0f;
+        float reach = toSnout.magnitude;
+        if (reach <= cc.radius) return;
+        Vector3 dir = toSnout / reach;
+        Vector3 origin = new Vector3(center.x, snout.position.y, center.z);
+
+        float closest = reach;
+        int count = Physics.SphereCastNonAlloc(origin, snoutRadius, dir, snoutHits, reach, snoutBlockLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = snoutHits[i];
+            if (hit.distance <= 0f || hit.transform.IsChildOf(transform)) continue;
+            //-- walkable ground like dunes is fine, only walls count
+            if (Vector3.Angle(hit.normal, Vector3.up) <= cc.slopeLimit) continue;
+            closest = Mathf.Min(closest, hit.distance);
+        }
+        if (closest < reach) cc.Move(-dir * (reach - closest));
+    }
+    //-- stop the camera from going inside rocks
+    void KeepCameraOutOfWalls()
+    {
+        Transform rig = cameraRef.transform;
+        Vector3 pivot = rig.TransformPoint(0f, cameraRestPos.y, 0f);
+        Vector3 toCam = rig.TransformPoint(cameraRestPos) - pivot;
+        float full = toCam.magnitude;
+        if (full < 0.0001f) return;
+        Vector3 dir = toCam / full;
+
+        float dist = full;
+        int count = Physics.SphereCastNonAlloc(pivot, cameraRadius, dir, cameraHits, full, cameraBlockLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            //-- ignore the lizard's own colliders
+            if (cameraHits[i].transform.IsChildOf(transform) || cameraHits[i].distance <= 0f) continue;
+            dist = Mathf.Min(dist, cameraHits[i].distance);
+        }
+
+        //-- snap in right away, ease back out so it doesn't jitter
+        cameraDist = dist < cameraDist ? dist : Mathf.Lerp(cameraDist, dist, 1f - Mathf.Exp(-Time.deltaTime * 8f));
+        cameraPitch.position = pivot + dir * cameraDist;
     }
     void OnDisable()
     {
