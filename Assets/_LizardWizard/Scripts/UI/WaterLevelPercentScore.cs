@@ -59,6 +59,7 @@ public class WaterLevelPercentScore : MonoBehaviour
     public Image HeartShieldIcon;
     public Image HeartFrailIcon;
     public Image HeartBrokenIcon;
+    public Image HeartDamagedIcon;
     private bool IsHeartShieldBroken = false;
     private bool IsInvulnerable = false;
     private float WaterNearEmptyValue = 1f;
@@ -72,9 +73,10 @@ public class WaterLevelPercentScore : MonoBehaviour
         playerController = entityData.entChar; //entChar already obtains the character controller - Xavier
         player = GetComponent<Player>();
         OasisCollider = GetComponent<Collider>(); //May want to handle this in the oasis rather than the player if oasis will be spawned
-        HeartShieldIcon.gameObject.SetActive(false);
+        HeartShieldIcon.gameObject.SetActive(true);
         HeartFrailIcon.gameObject.SetActive(false);
         HeartBrokenIcon.gameObject.SetActive(false);
+        HeartDamagedIcon.gameObject.SetActive(false);
         IsHeartShieldBroken = false;
         IsInvulnerable = false;
         healthDangerTextDisplay.gameObject.SetActive(false);
@@ -84,7 +86,7 @@ public class WaterLevelPercentScore : MonoBehaviour
         MaxWaterLevel = Water(true);
         //waterAmount = 100;
         //waterLevelPercentText.text = "H20: " + waterAmount + "%";
-        waterLevelPercentText.text = "H20: " + Water().ToString("F2") + "%";
+        waterLevelPercentText.text = "H20: " + Water().ToString("F2") + "mL";
         //Debug.Log(entityData.water.GetCurrent().ToString());
         WaterMeter.fillAmount = MaxWaterLevel;
         //playerInput = GetComponent<PlayerInput>();
@@ -102,9 +104,9 @@ public class WaterLevelPercentScore : MonoBehaviour
         {
             WaterMovementLoss();
         }
-        string text = "H20: " + WaterPercentage().ToString("F2") + "%";
-        if (Water() >= MaxWaterLevel) text = "H20: 100.00%";
-        if (Water() <= 0f) text = "H20: 0.00%";
+        string text = "H20: " + WaterPercentage().ToString("F2") + "mL";
+        if (Water() >= MaxWaterLevel) text = "H20: 100.00mL";
+        if (Water() <= 0f) text = "H20: 0.00mL";
         UpdateText(text);
         MortalDanger();
     }
@@ -116,6 +118,7 @@ public class WaterLevelPercentScore : MonoBehaviour
 
     private void WaterMovementLoss()
     {
+        bool PlayerGrounded = entityData.entChar.isGrounded;
         if (entityData.GetMoveType() == 'H' || (player != null && player.IsTrickBoostMovement)) return;
         //gets player velocity to detrimine how fast the player is going
         if (playerController == null)
@@ -124,7 +127,7 @@ public class WaterLevelPercentScore : MonoBehaviour
             return;
         }
         Vector3 playerVelocity = playerController.velocity;
-        if (playerVelocity.magnitude > WaterMovementMinSpeed)
+        if ((playerVelocity.magnitude > WaterMovementMinSpeed) && PlayerGrounded)
         {
             //if player is moving
             SetWater(Water() - (WaterMovementMinDrainAmount * Time.deltaTime));
@@ -133,7 +136,7 @@ public class WaterLevelPercentScore : MonoBehaviour
                 SetWater(0); //Why subtract the same negative value when it always == 0? - Xavier 
             }
             // this was to ensure the display would always be 0 and not go further.
-            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "%";
+            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
             WaterMeter.fillAmount = WaterPercentage() / 100f;
         }
         else
@@ -183,7 +186,7 @@ public class WaterLevelPercentScore : MonoBehaviour
             {
                 SetWater(0);
             }
-            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "%";
+            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
             //Debug.Log(entityData.water.GetCurrent().ToString());
         }
 
@@ -226,6 +229,11 @@ public class WaterLevelPercentScore : MonoBehaviour
         //IsInvulnerable = true;
         //StartCoroutine(HeartIconDisplayTimer(3f));
     }
+
+    public void DisplayDamagedHealth()
+    {
+        HeartDamagedIcon.gameObject.SetActive(true);
+    }
     public void DisplayHealth()
     {
         if (Water() > 0 || IsHeartShieldBroken) return;
@@ -262,9 +270,10 @@ public class WaterLevelPercentScore : MonoBehaviour
 
         yield return new WaitForSeconds(TimerDuration);
 
-        HideHealthGraphics();
+        //HideHealthGraphics();
     }
 
+    
     public void HideHealthGraphics()
     {
         if (Water() > WaterNearEmptyValue)
@@ -279,6 +288,7 @@ public class WaterLevelPercentScore : MonoBehaviour
         {
             HeartBrokenIcon.gameObject.SetActive(false);
         }
-    }
+        
+    } 
 
 }
