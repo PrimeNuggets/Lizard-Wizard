@@ -19,10 +19,10 @@ public class fireballSwarming : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //repulsionVec = Vector3.zero;
+        repulsionVec = Vector3.zero;
         foreach (GameObject fireball in GameObject.FindGameObjectsWithTag("Fireball"))
         {
-            repulsionVec = Vector3.zero;
+
             if (fireball != gameObject)
             {
                 repulsionVec += (gameObject.transform.position - fireball.transform.position).normalized * repulsionforce / (gameObject.transform.position - fireball.transform.position).magnitude;
