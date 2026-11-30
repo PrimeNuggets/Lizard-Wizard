@@ -99,7 +99,7 @@ public abstract class EnemyAI : MonoBehaviour
         //===========================================
             [Header("Misc")]
         //===========================================
-        [SerializeField] private Terrain terrain;
+        private Terrain terrain;
         [SerializeField] private Transform mesh;
         [SerializeField] private GameObject minimapIcon;
 
@@ -260,9 +260,7 @@ public abstract class EnemyAI : MonoBehaviour
             entityData = Instantiate(entityTemplate);
             entityData.Initialize(gameObject, mesh);
 
-            //-- Use the scene's terrain if none was dragged in
-            if (terrain == null)
-                terrain = Terrain.activeTerrain;
+            terrain = Terrain.activeTerrain;
 
             //-- Create the states before entering Idle
             EnemyState idleState = new IdleState(this);

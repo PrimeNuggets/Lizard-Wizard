@@ -31,7 +31,9 @@ public class AttackState : EnemyState
         }
         if (enemy.currentAttack.flags.Contains("lunge"))
         {
-            //enemy.entityData.ApplyMove(enemy.entityData.speed.GetCurrent());
+            var fwd = UnityEngine.Vector3.ProjectOnPlane(enemy.entityData.entObj.transform.forward, UnityEngine.Vector3.up).normalized;
+
+            enemy.entityData.ApplyMove(new Vector2(fwd.x, fwd.z) * enemy.entityData.speed.GetCurrent() * 2f, false);
         }
         if (enemy.currentAttack.flags.Contains("jump"))
         {

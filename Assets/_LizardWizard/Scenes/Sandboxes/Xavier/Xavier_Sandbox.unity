@@ -2289,7 +2289,7 @@ MonoBehaviour:
     minDist: 0
     radius: 0
     maxCount: 0
-  - item: {fileID: 2133001212}
+  - item: {fileID: 6183464572879351044, guid: 6367f52eded199647bcd4f1fdaf8f80b, type: 3}
     scale: 100
     genType: 1
     spawnChance: 5
@@ -4453,21 +4453,17 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 4787143997834533633, guid: 3231cfd9591d481e97d2cf802224e126, type: 3}
-      propertyPath: minimumLoudness
-      value: 0.14
-      objectReference: {fileID: 0}
     - target: {fileID: 5382845566682215685, guid: 3231cfd9591d481e97d2cf802224e126, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 23.396042
+      value: 11.69
       objectReference: {fileID: 0}
     - target: {fileID: 5382845566682215685, guid: 3231cfd9591d481e97d2cf802224e126, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.7122755
+      value: -2.4
       objectReference: {fileID: 0}
     - target: {fileID: 5382845566682215685, guid: 3231cfd9591d481e97d2cf802224e126, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 51.682076
+      value: 18.79
       objectReference: {fileID: 0}
     - target: {fileID: 5382845566682215685, guid: 3231cfd9591d481e97d2cf802224e126, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4501,10 +4497,6 @@ PrefabInstance:
       propertyPath: terrain
       value: 
       objectReference: {fileID: 925611747}
-    - target: {fileID: 8404625478971760053, guid: 3231cfd9591d481e97d2cf802224e126, type: 3}
-      propertyPath: viewDistance
-      value: 12.04
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6247,11 +6239,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2109635953}
   m_CullTransparentMesh: 1
---- !u!1 &2133001212 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8394376105098467455, guid: d94ac08070c723c4986c6745ce5a826c, type: 3}
-  m_PrefabInstance: {fileID: 1781760240}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2694692293406466300
 PrefabInstance:
   m_ObjectHideFlags: 0
