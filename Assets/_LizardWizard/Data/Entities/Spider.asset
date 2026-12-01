@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Spider
   m_EditorClassIdentifier: Assembly-CSharp::Entity
   health:
-    max: 10
+    max: 5
   water:
     max: 0
   speed:
@@ -25,5 +25,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   groundProbeDist: 0.3
+  groundSnapDistance: 0
   modelTurnSpeed: 540
+  modelTurnSmoothing: 0
   groundContactDelay: 0.08
