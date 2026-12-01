@@ -16,7 +16,7 @@ public class AttackCollider : MonoBehaviour
     }
 
     //-- EnemyAI might not have made its data yet on Start, so this gets called again on hit
-    void FindData()
+    protected void FindData()
     {
         entity = GetComponentInParent<Aspect>();
         switch (entity.aspectName)
@@ -47,7 +47,8 @@ public class AttackCollider : MonoBehaviour
         hitOver = true;
     }
 
-    public virtual void ApplyHit(Entity otherData, GameObject enemy)
+    //-- struck = the exact collider that got hit (for weak spots), attackOverride = use this instead of the attacker's current attack
+    public virtual void ApplyHit(Entity otherData, GameObject enemy, Collider struck = null, AttackData attackOverride = null)
     {
         //=========================================
         // Initialization
@@ -63,6 +64,7 @@ public class AttackCollider : MonoBehaviour
                 attack = entity.GetComponent<Player>().currentAttack;
                 break;
         }
+        if (attackOverride != null) attack = attackOverride;
         Aspect.aspect enemyType = enemy.GetComponent<Aspect>().aspectName;
         if (attack == null) return;
         //Debug.Log("Applying hit: " + attack.name);
@@ -79,6 +81,14 @@ public class AttackCollider : MonoBehaviour
         //=========================================
         float damage = attack.power;
         //if (moveGuarded && !attack.flags.Contains("unguardable")) damage *= AttackData.GUARD_DAMAGE_REDUCTION;
+        //-- open weak spots (dragon mouth/wings) take bonus damage
+        WeakSpot weakSpot = struck != null ? struck.GetComponent<WeakSpot>() : null;
+        bool weakSpotHit = false;
+        if (weakSpot != null && weakSpot.TryGetMultiplier(out float weakScale))
+        {
+            damage *= weakScale;
+            weakSpotHit = damage > 0f;
+        }
         float absorbedDamage = Mathf.Min(otherData.water.GetCurrent(), damage);
         float remainingDamage = damage - absorbedDamage;
         //Damage
@@ -95,6 +105,8 @@ public class AttackCollider : MonoBehaviour
             otherData.water.GetCurrent() -
             attack.drainWater
         );
+        //-- let the dragon react, even if its water soaked up all the damage
+        if (weakSpotHit) weakSpot.ReportHit();
         //=========================================
         // Aggro
         //=========================================
@@ -105,7 +117,8 @@ public class AttackCollider : MonoBehaviour
         //=========================================
         // Knockback
         //=========================================
-        if (!attack.flags.Contains("no_flinch")) {
+        //-- super armor still takes damage, it just doesn't get knocked around (bosses)
+        if (!attack.flags.Contains("no_flinch") && !otherData.superArmor) {
             Transform attacker = entityData.visualRoot != null ? entityData.visualRoot : entity.transform;
 
             Vector3 forward = Vector3.ProjectOnPlane(attacker.forward, Vector3.up).normalized;
@@ -183,6 +196,6 @@ public class AttackCollider : MonoBehaviour
             //Debug.Log(gameObj.name + " is currently invulnerable");
             return;
         }
-        ApplyHit(otherData, gameObj);
+        ApplyHit(otherData, gameObj, other);
     }
 }

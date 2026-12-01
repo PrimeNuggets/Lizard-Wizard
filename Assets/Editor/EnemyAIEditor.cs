@@ -30,7 +30,7 @@ public class EnemyAIEditor : Editor
         SerializedProperty attacks;
         SerializedProperty senseRadius;
         SerializedProperty followThroughDistance;
-        SerializedProperty terrain;
+        //SerializedProperty terrain;
         SerializedProperty mesh;
         SerializedProperty minimapIcon;
 
@@ -63,7 +63,7 @@ public class EnemyAIEditor : Editor
         attacks = serializedObject.FindProperty("attacks");
         senseRadius = serializedObject.FindProperty("senseRadius");
         followThroughDistance = serializedObject.FindProperty("followThroughDistance");
-        terrain = serializedObject.FindProperty("terrain");
+        //terrain = serializedObject.FindProperty("terrain");
         mesh = serializedObject.FindProperty("mesh");
         minimapIcon = serializedObject.FindProperty("minimapIcon");
     }
@@ -76,7 +76,7 @@ public class EnemyAIEditor : Editor
         EditorGUILayout.PropertyField(entityTemplate);
 
         if (entityTemplate != null) {
-            EditorGUILayout.PropertyField(terrain);
+            //EditorGUILayout.PropertyField(terrain);
             EditorGUILayout.PropertyField(mesh);
         }
         EditorGUILayout.PropertyField(minimapIcon);
