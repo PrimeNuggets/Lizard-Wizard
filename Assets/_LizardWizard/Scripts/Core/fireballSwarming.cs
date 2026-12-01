@@ -9,9 +9,12 @@ public class fireballSwarming : MonoBehaviour
     public float repulsionforce;
     private Vector3 repulsionVec;
 
+    public float lifetime;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        lifetime = 20f;
         characterController = gameObject.GetComponent<CharacterController>();
         targetTransform = GameObject.FindGameObjectsWithTag("Player")[0].transform;
     }
@@ -31,5 +34,11 @@ public class fireballSwarming : MonoBehaviour
         Debug.Log(repulsionVec);
         gameObject.transform.rotation = Quaternion.RotateTowards(gameObject.transform.rotation, Quaternion.LookRotation(targetTransform.position - gameObject.transform.position), turnspeed);
         characterController.Move((repulsionVec + (characterController.transform.forward * speed)) * Time.deltaTime);
+
+        lifetime -= Time.deltaTime;
+        if (lifetime < 0f)
+        {
+            Destroy(gameObject);
+        }
     }
 }

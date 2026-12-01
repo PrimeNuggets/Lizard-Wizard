@@ -19,7 +19,7 @@ public class FireballSpawner : MonoBehaviour
             time = timetospawn;
             for (int i = 0; i < 5; i++)
             {
-                Instantiate(fireball, Random.onUnitSphere, Quaternion.LookRotation(transform.position));
+                Instantiate(fireball, transform.position + Random.onUnitSphere, Quaternion.LookRotation(transform.position));
             }
         }
     }
