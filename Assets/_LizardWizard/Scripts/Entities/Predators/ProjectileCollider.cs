@@ -29,7 +29,7 @@ public class ProjectileCollider : AttackCollider
         hitOver = true;
     }
 
-    public override void ApplyHit(Entity otherData, GameObject enemy)
+    public override void ApplyHit(Entity otherData, GameObject enemy, Collider struck = null, AttackData attackOverride = null)
     {
         //=========================================
         // Initialization
@@ -45,6 +45,10 @@ public class ProjectileCollider : AttackCollider
                 attack = entity.GetComponent<Player>().currentAttack;
                 break;
         }
+        //-- use the copy the projectile got when it was fired, so swapping spells mid-flight doesn't change it
+        var projectile = GetComponentInParent<Projectiles>();
+        if (projectile != null && projectile.data != null) attack = projectile.data;
+        if (attackOverride != null) attack = attackOverride;
         Aspect.aspect enemyType = enemy.GetComponent<Aspect>().aspectName;
         if (attack == null) return;
         //Debug.Log("Applying hit: " + attack.name);
@@ -61,6 +65,14 @@ public class ProjectileCollider : AttackCollider
         //=========================================
         float damage = attack.power;
         //if (moveGuarded && !attack.flags.Contains("unguardable")) damage *= AttackData.GUARD_DAMAGE_REDUCTION;
+        //-- open weak spots (dragon mouth/wings) take bonus damage
+        WeakSpot weakSpot = struck != null ? struck.GetComponent<WeakSpot>() : null;
+        bool weakSpotHit = false;
+        if (weakSpot != null && weakSpot.TryGetMultiplier(out float weakScale))
+        {
+            damage *= weakScale;
+            weakSpotHit = damage > 0f;
+        }
         float absorbedDamage = Mathf.Min(otherData.water.GetCurrent(), damage);
         float remainingDamage = damage - absorbedDamage;
         //Damage
@@ -77,6 +89,8 @@ public class ProjectileCollider : AttackCollider
             otherData.water.GetCurrent() -
             attack.drainWater
         );
+        //-- let the dragon react, even if its water soaked up all the damage
+        if (weakSpotHit) weakSpot.ReportHit();
         //=========================================
         // Aggro
         //=========================================
@@ -87,7 +101,8 @@ public class ProjectileCollider : AttackCollider
         //=========================================
         // Knockback
         //=========================================
-        if (!attack.flags.Contains("no_flinch")) {
+        //-- super armor still takes damage, it just doesn't get knocked around (bosses)
+        if (!attack.flags.Contains("no_flinch") && !otherData.superArmor) {
             Transform attacker = entityData.visualRoot != null ? entityData.visualRoot : entity.transform;
 
             Vector3 forward = Vector3.ProjectOnPlane(attacker.forward, Vector3.up).normalized;
@@ -181,6 +196,6 @@ public class ProjectileCollider : AttackCollider
             //Debug.Log(gameObj.name + " is currently invulnerable");
             return;
         }
-        ApplyHit(otherData, gameObj);
+        ApplyHit(otherData, gameObj, other);
     }
 }

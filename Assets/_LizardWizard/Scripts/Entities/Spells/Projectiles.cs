@@ -14,17 +14,11 @@ public class Projectiles : MonoBehaviour
     void Start()
     {
         var projCollider = GetComponentInChildren<ProjectileCollider>();
-        Entity rootData = root.GetComponent<Player>().entityData;
-        for (var i = 0; i < 2; i++)
-        {
-            if (rootData == null)
-            {
-                if (i == 0)
-                {
-                    rootData = root.GetComponent<EnemyAI>().entityData;
-                } else rootData = root.GetComponent<NPC>().entityData;
-            }
-        }
+        //-- enemies don't have a Player component, so check what actually fired it (dragon fireballs go through here too)
+        Entity rootData = null;
+        if (root.TryGetComponent(out Player player)) rootData = player.entityData;
+        else if (root.TryGetComponent(out EnemyAI enemy)) rootData = enemy.entityData;
+        else if (root.TryGetComponent(out NPC npc)) rootData = npc.entityData;
         if (projCollider != null)
         {
             projCollider.entity = root.GetComponent<Aspect>();
