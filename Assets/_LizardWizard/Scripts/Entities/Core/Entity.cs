@@ -79,6 +79,8 @@ public class Entity : ScriptableObject
     public Stat speed;
     public Stat jumpHeight;
 
+    [Tooltip("Hits still do damage but don't knock it back or stun it. For big enemies like the dragon")] public bool superArmor;
+
     [Header("Sound")]
     public NoiseChannel noiseChannel;
 
