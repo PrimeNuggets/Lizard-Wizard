@@ -41,4 +41,10 @@ public class fireballSwarming : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    //-- pops when it runs into the lizard. the hitbox is a bit bigger so the damage already went through
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.transform == targetTransform) Destroy(gameObject);
+    }
 }
