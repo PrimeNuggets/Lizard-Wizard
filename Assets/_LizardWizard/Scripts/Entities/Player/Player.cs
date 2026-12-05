@@ -244,10 +244,21 @@ public class Player : MonoBehaviour
         //=========================================================
         #region Movement
             Vector2 move = moveAction.ReadValue<Vector2>();
+            if (move.x > 0) Scoring.AddValue("lizard.move.d", 1);
+            if (move.x < 0) Scoring.AddValue("lizard.move.a", 1);
+            if (move.y > 0) Scoring.AddValue("lizard.move.w", 1);
+            if (move.y < 0) Scoring.AddValue("lizard.move.s", 1);
             bool wasGrounded = entityData.entChar.isGrounded;
-            bool jumped = entityData.jumped; //stores the jumped bool before it updates
             bool crouchPressed = crouchAction.IsPressed();
             entityData.crouched = crouchPressed;
+            if (crouchPressed) {
+                if (wasGrounded) {
+                    Scoring.AddValue("lizard.slide", 1);
+                } else {
+                    Scoring.AddValue("lizard.dive", 1);
+                }
+            }
+            bool jumped = entityData.jumped; //stores the jumped bool before it updates
 
             Vector3 previousPosition = transform.position;
 
