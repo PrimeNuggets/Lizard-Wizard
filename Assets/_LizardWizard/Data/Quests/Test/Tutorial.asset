@@ -16,6 +16,21 @@ MonoBehaviour:
   questName: Tutorial
   description: Learning the basics
   objectiveChain:
+  - task: Moving
+    description: Press Move around with WASD
+    type: 2
+    reward:
+    - key: 0
+      value: 
+    endCon:
+    - key: lizard.move.s
+      value: 1
+    - key: lizard.move.w
+      value: 1
+    - key: lizard.move.a
+      value: 1
+    - key: lizard.move.d
+      value: 1
   - task: Jumping
     description: Press Space to Jump
     type: 2
@@ -24,4 +39,22 @@ MonoBehaviour:
       value: 
     endCon:
     - key: lizard.jump
+      value: 1
+  - task: Sliding
+    description: Hold Shift to Slide
+    type: 2
+    reward:
+    - key: 0
+      value: 
+    endCon:
+    - key: lizard.slide
+      value: 1
+  - task: Fast Fall
+    description: Press Shift in the air to Fast Fall
+    type: 2
+    reward:
+    - key: 2
+      value: tutorial
+    endCon:
+    - key: lizard.dive
       value: 1
