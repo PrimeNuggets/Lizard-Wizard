@@ -60,9 +60,8 @@ public class WaterRegenTrinket : Trinket
                 isWaterLow = false;
                 didDangerRegenOccur = true;
                 waterLevel.IsRegenWater = false;
-                DireRegen(didDangerRegenOccur == true);
-                //DangerRegenInternalCooldownCounter = 1000000f;
-                //DireRegenInternalCoolDown(1);
+                DireRegen();
+                StartCoroutine(DireRegenInternalCoolDown());
             }
         }
 
@@ -104,7 +103,7 @@ public class WaterRegenTrinket : Trinket
     }
 
     
-    public void DireRegen(bool boolean)
+    public void DireRegen()
     {
         Debug.Log("Counting down");
         while (didDangerRegenOccur == true)
@@ -118,6 +117,11 @@ public class WaterRegenTrinket : Trinket
                 didDangerRegenOccur = false;
             }
         }
+
+        if (DangerRegenInternalCooldownCounter >= DangerRegenInternalCooldownEnd)
+        {
+
+        }
     }
 
     public void DireRegenReActive()
@@ -125,10 +129,10 @@ public class WaterRegenTrinket : Trinket
         didDangerRegenOccur = false;
     }
 
-    IEnumerator DireRegenInternalCoolDown(float TimerDuration)
+    IEnumerator DireRegenInternalCoolDown()
     {
         Debug.Log("Counting down");
-        yield return new WaitForSeconds(TimerDuration);
+        yield return new WaitForSeconds(10);
         DireRegenReActive();
 
     }
