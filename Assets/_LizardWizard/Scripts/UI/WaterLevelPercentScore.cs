@@ -55,6 +55,7 @@ public class WaterLevelPercentScore : MonoBehaviour
     public float WaterMagicDrainAmount;
     public float WaterTakeDamageDrainAmount;
     public float WaterRestRegenAmount;
+    public float ExternalEffectWaterRegenAmount;
     //public float WaterEmptyValue = 0;
     public Image HeartShieldIcon;
     public Image HeartFrailIcon;
@@ -63,7 +64,8 @@ public class WaterLevelPercentScore : MonoBehaviour
     private bool IsHeartShieldBroken = false;
     private bool IsInvulnerable = false;
     private float WaterNearEmptyValue = 1f;
-    private bool IsRegenWater = false;
+    public bool IsRegenWater = false;
+    private bool IsNearWaterSource = false; //for water regen sources that exist on the map (excluding trinket effects)
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void StartScoring(Entity entityTemplate) //Replacing the start method & using player entity data to remove the need for multiple initializations - Xavier
     {
@@ -97,10 +99,10 @@ public class WaterLevelPercentScore : MonoBehaviour
         return !max ? entityData.water.GetCurrent() : entityData.water.GetMax();
     }
 
-    // Update is called once per frame
-    void FixedUpdate() //No need to run every tick. Running every frame works just as gud - Xavier
+    // FixedUpdate is called once per frame
+    void FixedUpdate() 
     {
-        if (IsRegenWater == false) 
+        if (IsNearWaterSource == false) 
         {
             WaterMovementLoss();
         }
@@ -133,7 +135,7 @@ public class WaterLevelPercentScore : MonoBehaviour
             SetWater(Water() - (WaterMovementMinDrainAmount * Time.deltaTime));
             if (Water() < 0f)
             {
-                SetWater(0); //Why subtract the same negative value when it always == 0? - Xavier 
+                SetWater(0);
             }
             // this was to ensure the display would always be 0 and not go further.
             waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
@@ -162,17 +164,16 @@ public class WaterLevelPercentScore : MonoBehaviour
         entityData.water.Set(value);
     }
 
-    private void WaterGain()
+    public void WaterGain()
     {
         if (entityData.GetMoveType() == 'H') return; //Don't gain water when hurt
-        //FORNOW this will be regen when not moving
         if (playerController == null)
         {
             Debug.LogError("Player Controller is Undefined");
             return;
         }
-        Vector3 playerVelocity = playerController.velocity;
-        if (IsRegenWater == true)
+        //Vector3 playerVelocity = playerController.velocity;
+        if (IsNearWaterSource == true)
         {
             //if player is moving
             SetWater(Water() + (WaterRestRegenAmount * Time.deltaTime));
@@ -193,12 +194,44 @@ public class WaterLevelPercentScore : MonoBehaviour
 
     }
 
+    //indepedant water regen for trinkets or other effects that aren't from objects in the world - Ibrahim
+    public void WaterEffectRegen()
+    {
+        
+        if (entityData.GetMoveType() == 'H') return; //Don't gain water when hurt
+        if (playerController == null)
+        {
+            Debug.LogError("Player Controller is Undefined");
+            return;
+        }
+        //Vector3 playerVelocity = playerController.velocity;
+        if (IsRegenWater == true)
+        {
+            //if player is moving
+            SetWater(Water() + (ExternalEffectWaterRegenAmount * Time.deltaTime));
+            WaterMeter.fillAmount = Water() / MaxWaterLevel;
+        }
+        else
+        {
+            //update just to be sure everything is working
+            //waterLevelPercentText.text = "H20: " + Water().ToString("F2") + "%";
+            if (Water() < 0f)
+            {
+                SetWater(0);
+            }
+            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
+            //Debug.Log(entityData.water.GetCurrent().ToString());
+        }
+
+    }
+
     private void OnTriggerStay(Collider other)
     {
         if (other.CompareTag("Oasis")) 
         {
             Debug.Log("Getting Water");
-            IsRegenWater = true;
+            //IsRegenWater = true;
+            IsNearWaterSource = true;
             WaterGain();
         }
     }
@@ -207,7 +240,8 @@ public class WaterLevelPercentScore : MonoBehaviour
     {
         if (other.CompareTag("Oasis"))
         {
-            IsRegenWater = false;
+            //IsRegenWater = false;
+            IsNearWaterSource = false;
         }
     }
 

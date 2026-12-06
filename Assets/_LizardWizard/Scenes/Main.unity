@@ -6443,6 +6443,10 @@ PrefabInstance:
       propertyPath: questRunner
       value: 
       objectReference: {fileID: 1538617381}
+    - target: {fileID: 2309034614299963382, guid: 7628744b3a6ddc0418dc51481baa85cd, type: 3}
+      propertyPath: trinkets.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2357876532559851445, guid: 7628744b3a6ddc0418dc51481baa85cd, type: 3}
       propertyPath: m_Name
       value: Lizard

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -91,7 +92,11 @@ public class Player : MonoBehaviour
         [SerializeField] private Transform mesh;
         [NonSerialized] public WaterLevelPercentScore waterLevel;
         [NonSerialized] public AttackData currentAttack;
-        //=========================================
+    //=========================================
+        #region Trinket/Items
+        //Ibrahim - Test to get trinkets working somehow
+        public List<TrinketList> trinkets = new List<TrinketList>();
+        #endregion
     #endregion
 
     public bool IsTrickBoosting => trickBoostRemaining > 0f && entityData.ctrl && !entityData.IsHitPaused;
@@ -157,6 +162,12 @@ public class Player : MonoBehaviour
                 pitch -= 360f;
             GetLookDir();
         #endregion
+        //=========================================================
+        #region Trinket/Items
+        //Ibrahim - Test to get trinkets working somehow
+        WaterRegenTrinket testTrinket = new WaterRegenTrinket();
+        trinkets.Add(new TrinketList(testTrinket, testTrinket.GiveName()));
+        #endregion
     }
     // Update is called once per frame
     void Update()
@@ -219,6 +230,8 @@ public class Player : MonoBehaviour
                 }
             }
         #endregion
+
+
     }
     void FixedUpdate() //Using this saves a lot of fps
     {
@@ -335,6 +348,11 @@ public class Player : MonoBehaviour
             {
                 OnCrouchReleased();
             }
+        #endregion
+
+        #region Trinket/Items
+        //Ibrahim - Test to get trinkets working somehow
+        StartCoroutine(CallTrinketUpdate());
         #endregion
     }
     void LateUpdate()
@@ -480,4 +498,18 @@ public class Player : MonoBehaviour
             achievements.Remove(quest);
         }
     #endregion
+
+    #region Trinket/Items
+    //Ibrahim - Test to get trinkets working somehow
+    IEnumerator CallTrinketUpdate()
+    {
+        foreach (TrinketList i in trinkets)
+        {
+            i.trinketItem.FixedUpdate(this, entityData, waterLevel);
+        }
+        yield return new WaitForSeconds(5);
+        StartCoroutine(CallTrinketUpdate());
+    }
+    #endregion
+    
 }
