@@ -165,8 +165,10 @@ public class Player : MonoBehaviour
         //=========================================================
         #region Trinket/Items
         //Ibrahim - Test to get trinkets working somehow
-        WaterRegenTrinket testTrinket = new WaterRegenTrinket();
-        trinkets.Add(new TrinketList(testTrinket, testTrinket.GiveName()));
+
+        //adds trinket on start to test
+        //WaterRegenTrinket testTrinket = new WaterRegenTrinket();
+        //trinkets.Add(new TrinketList(testTrinket, testTrinket.GiveName()));
         #endregion
     }
     // Update is called once per frame
