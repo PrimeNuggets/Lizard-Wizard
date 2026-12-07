@@ -42,6 +42,7 @@ public class MinimapView : MonoBehaviour
 
         //-- unscaled so it still shrinks back when the game is paused
         progress = Mathf.MoveTowards(progress, expand ? 1f : 0f, Time.unscaledDeltaTime / transitionTime);
+        if (progress >= 0.8f) TutorialHints.Complete(TutorialStep.ExpandMap);
         ApplyLayout(Mathf.SmoothStep(0f, 1f, progress));
     }
 

@@ -81,6 +81,16 @@ public class Entity : ScriptableObject
 
     [Tooltip("Hits still do damage but don't knock it back or stun it. For big enemies like the dragon")] public bool superArmor;
 
+    //-- crawl at a light push, hold a full push and it builds up into the slide
+    [Header("Speed Ramp")]
+    [Tooltip("Off = full speed right away like before")] public bool useSpeedRamp;
+    [Tooltip("Crawl speed at a light push (x) and a full push (y)")] public Vector2 crawlSpeed = new Vector2(0.35f, 1f);
+    [Tooltip("How fast the crawl gets right before it switches to the slide")] public float crawlChargeSpeed = 1.5f;
+    [Min(0.1f), Tooltip("Seconds of full push before it switches to the slide")] public float slideChargeTime = 0.75f;
+    [Range(0.1f, 1f)] public float fullPushTilt = 0.9f;
+    [Min(0f)] public float crawlAcceleration = 4f;
+    [Min(0f)] public float slideAcceleration = 30f;
+
     [Header("Sound")]
     public NoiseChannel noiseChannel;
 
@@ -128,6 +138,8 @@ public class Entity : ScriptableObject
     private float animatorSpeed = 1f;
     public bool jumped { get; private set; } = false;
     [NonSerialized] public bool invulnerable = false;
+    [NonSerialized] public float slideCharge; //-- 0 = crawling, 1 = sliding
+    [NonSerialized] public bool slideMode;
     //===================================================
     //TrapManager Plugin - Xavier
     //===================================================
@@ -189,6 +201,8 @@ public class Entity : ScriptableObject
     {
         groundedTime = 0f;
         attackFacingLocked = false;
+        slideCharge = 0f;
+        slideMode = false;
         ResetHurt();
 
         if (animator == null || !animator.isInitialized) return;
@@ -362,7 +376,8 @@ public class Entity : ScriptableObject
 
                 if (RemoveY(momentum).magnitude <= speed.GetCurrent() * 1.1f)
                 {
-                    momentum = Vector3.MoveTowards(momentum, direction.normalized * speed.GetCurrent(), 1.0f); //1 = accel. tweak maybe
+                    float groundSpeed = useSpeedRamp ? RampGroundSpeed(move.magnitude, dt) : speed.GetCurrent();
+                    momentum = Vector3.MoveTowards(momentum, direction.normalized * groundSpeed, 1.0f); //1 = accel. tweak maybe
                 }
                 else
                 {
@@ -508,6 +523,30 @@ public class Entity : ScriptableObject
         }
 
         Scoring.AddValue($"{entObj.name.ToLowerInvariant()}.move", (int)(velocity.x + velocity.z));
+    }
+
+    //-- light push = slow crawl, more push = faster crawl. holding a full push charges up and switches to the slide
+    private float RampGroundSpeed(float tilt, float dt)
+    {
+        float current = RemoveY(momentum).magnitude;
+        bool fullPush = tilt >= fullPushTilt;
+
+        //-- already fast (landing, boost, downhill) and still holding full = stay in the slide
+        if (fullPush && current > crawlChargeSpeed + 0.5f) slideCharge = 1f;
+        slideCharge = Mathf.MoveTowards(slideCharge, fullPush ? 1f : 0f, dt / (fullPush ? slideChargeTime : 0.6f));
+        //-- little gap so a wobbly stick doesn't flicker between crawl and slide
+        if (slideCharge >= 1f) slideMode = true;
+        else if (slideCharge <= 0.6f) slideMode = false;
+
+        float target;
+        if (tilt < 0.01f) target = 0f;
+        else if (slideMode) target = speed.GetCurrent();
+        else if (fullPush) target = Mathf.Lerp(crawlSpeed.y, crawlChargeSpeed, slideCharge);
+        else target = Mathf.Lerp(crawlSpeed.x, crawlSpeed.y, tilt / fullPushTilt);
+
+        //-- speeding up eases in, slowing down stays snappy like before
+        float rate = target > current ? (slideMode ? slideAcceleration : crawlAcceleration) : 50f;
+        return Mathf.MoveTowards(current, target, rate * dt);
     }
 
     //-- if there's walkable ground just below us, push down onto it instead of floating off the slope
