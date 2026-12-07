@@ -97,6 +97,10 @@ public class ProjectileCollider : AttackCollider
         if (damage > 0f && otherData.entObj.TryGetComponent(out EnemyAI victim))
         {
             victim.RecieveAggro(entity);
+            if (entity != null && entity.aspectName == Aspect.aspect.Player)
+            {
+                TutorialHints.Complete(TutorialStep.ShootEnemy);
+            }
         }
         //=========================================
         // Knockback

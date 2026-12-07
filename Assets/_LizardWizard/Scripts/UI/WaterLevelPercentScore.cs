@@ -64,6 +64,7 @@ public class WaterLevelPercentScore : MonoBehaviour
     private bool IsInvulnerable = false;
     private float WaterNearEmptyValue = 1f;
     private bool IsRegenWater = false;
+    private float oasisHintTime;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void StartScoring(Entity entityTemplate) //Replacing the start method & using player entity data to remove the need for multiple initializations - Xavier
     {
@@ -200,6 +201,11 @@ public class WaterLevelPercentScore : MonoBehaviour
             Debug.Log("Getting Water");
             IsRegenWater = true;
             WaterGain();
+            if (!TutorialHints.IsDone(TutorialStep.OasisRefill))
+            {
+                oasisHintTime += Time.deltaTime;
+                if (oasisHintTime >= 0.8f) TutorialHints.Complete(TutorialStep.OasisRefill);
+            }
         }
     }
 

@@ -37,6 +37,8 @@ Transform:
   - {fileID: 1843654409855420883}
   - {fileID: 6090174483481756913}
   - {fileID: 7591987455893654087}
+  - {fileID: 7485399027874627211}
+  - {fileID: 8063145200376219216}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &7969368059896363477
@@ -440,4 +442,96 @@ Transform:
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: a630789ec1450a84ea0f63c7fe8a533c, type: 3}
   m_PrefabInstance: {fileID: 7986730558119882156}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &4004915928863294141
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8062269140826624153}
+    m_Modifications:
+    - target: {fileID: 6094230906041951157, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_Name
+      value: CactusFruit_Low
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.24
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.0875
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.0875
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+--- !u!4 &7485399027874627211 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+  m_PrefabInstance: {fileID: 4004915928863294141}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &4581041281637300838
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8062269140826624153}
+    m_Modifications:
+    - target: {fileID: 6094230906041951157, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_Name
+      value: CactusFruit_High
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.14
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.88
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.08
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.0875
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.0875
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+--- !u!4 &8063145200376219216 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5797587446614342710, guid: 24da00218da03323cdff474e772dc1e1, type: 3}
+  m_PrefabInstance: {fileID: 4581041281637300838}
   m_PrefabAsset: {fileID: 0}
