@@ -915,6 +915,7 @@ MonoBehaviour:
     max: 180
   showDebug: 0
   mesh: {fileID: 863690504387952358}
+  trinkets: []
 --- !u!114 &1015099657600050311
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -937,10 +938,12 @@ MonoBehaviour:
   WaterMagicDrainAmount: 0
   WaterTakeDamageDrainAmount: 0
   WaterRestRegenAmount: 2
+  ExternalEffectWaterRegenAmount: 0
   HeartShieldIcon: {fileID: 8975901894897234988}
   HeartFrailIcon: {fileID: 6776991366430144080}
   HeartBrokenIcon: {fileID: 2203998472110726321}
   HeartDamagedIcon: {fileID: 8530809314980573504}
+  IsRegenWater: 0
 --- !u!114 &6188666030728164474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1125,8 +1128,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'H20: mL'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5cf039e5547066441a2116e322f087bc, type: 2}
+  m_sharedMaterial: {fileID: 8988702226077628228, guid: 5cf039e5547066441a2116e322f087bc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
