@@ -123,7 +123,7 @@ public class Entity : ScriptableObject
     private Aspect aspect;
     [NonSerialized] public Transform visualRoot;
     private UnityEngine.Vector3 facingDir;
-    private UnityEngine.Vector3 GroundNormal;
+    [NonSerialized] public UnityEngine.Vector3 GroundNormal;
     private UnityEngine.Vector3 LastGroundNormal;
     private char LastState;
     protected bool initialized = false;
