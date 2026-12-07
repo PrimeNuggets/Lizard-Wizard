@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 
 public class MenuUIScript : MonoBehaviour
 {
@@ -39,6 +40,11 @@ public class MenuUIScript : MonoBehaviour
 
         displaySettings.Load();
         CreateSettingsMenu();
+
+        if (assistedCritters != null)
+        {
+            TutorialHintHUD.AttachTo(assistedCritters.GetComponentInParent<Canvas>(), assistedCritters.font);
+        }
     }
     void Update()
     {
@@ -169,6 +175,15 @@ public class MenuUIScript : MonoBehaviour
         Debug.Log("Your game will save... eventually.");
     }
 
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+        Dialogue.inDialogue = false;
+        Scoring.scoreList.Clear();
+        TutorialHints.Reset();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
     public void quitGame()
     {
         Application.Quit();
@@ -202,12 +217,14 @@ public class MenuUIScript : MonoBehaviour
             }
         }
 
+        Button restartButton = CreateButton(template, "Restart", RestartGame);
+        originalButtons.Insert(1, restartButton);
         openSettingsButton = CreateButton(template, "Settings", () => ShowSettings(true));
         originalButtons.Insert(originalButtons.Count - 1, openSettingsButton);
         pauseButtons = originalButtons.ToArray();
         for (int i = 0; i < pauseButtons.Length; i++)
         {
-            PositionButton(pauseButtons[i], 122 - 65 * i);
+            PositionButton(pauseButtons[i], 135 - 56 * i);
         }
 
         Button frameRate = CreateButton(template, "Frame Rate", ToggleFrameRate);

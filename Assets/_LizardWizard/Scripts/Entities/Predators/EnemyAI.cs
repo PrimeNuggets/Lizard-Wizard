@@ -288,6 +288,14 @@ public abstract class EnemyAI : MonoBehaviour
         #region State Data
             OnStateChange();
         #endregion
+
+        //-- shoot hint floater above spiders/scorpions until the player hits one
+        if (!(this is DragonBoss) && !TutorialHints.IsDone(TutorialStep.ShootEnemy))
+        {
+            var player = FindAnyObjectByType<Player>();
+            Sprite spitIcon = player != null ? player.GetSpell(0)?.icon : null;
+            WorldHintFloater.Attach(gameObject, TutorialStep.ShootEnemy, "Shoot", "Player/Spell1", spitIcon, maxRange: 22f, offset: 0.7f);
+        }
     }
 
     //---------------------------------------------------------
