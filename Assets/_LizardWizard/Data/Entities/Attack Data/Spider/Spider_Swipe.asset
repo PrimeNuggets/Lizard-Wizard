@@ -21,7 +21,7 @@ MonoBehaviour:
   power: 10
   knockback: {x: 2, y: -1, z: 5}
   range: 1.5
-  hitTime: 0
+  hitTime: 3
   pauseTime: 5
   recoverTime: 12
   drainWater: 0
