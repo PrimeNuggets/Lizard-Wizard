@@ -40,7 +40,17 @@ public static class ButtonIcons
                 case "buttonEast": return playstation ? "○" : "<color=#E5484D>B</color>";
                 case "buttonSouth": return playstation ? "×" : "<color=#2FB872>A</color>";
                 case "buttonWest": return playstation ? "□" : "<color=#4A7BE0>X</color>";
+                case "up": return "D-Pad ↑";
             }
+        }
+        switch (control.name)
+        {
+            case "leftButton": return "LMB";
+            case "rightButton": return "RMB";
+            case "leftShift":
+            case "rightShift": return "Shift";
+            case "space": return "Space";
+            case "tab": return "Tab";
         }
         return string.IsNullOrEmpty(control.shortDisplayName) ? control.displayName : control.shortDisplayName;
     }

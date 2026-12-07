@@ -1,0 +1,197 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+//-- floats a small hint bubble above an enemy or oasis and fades out once done
+//-- https://docs.unity3d.com/ScriptReference/Bounds.Encapsulate.html
+public class WorldHintFloater : MonoBehaviour
+{
+    [SerializeField] private TutorialStep step;
+    [SerializeField] private string label = "Shoot";
+    [SerializeField] private string inputActionName = "";
+    [SerializeField] private Sprite icon;
+    [SerializeField] private float offset = 0.7f;
+    [SerializeField] private float maxRange = 22f;
+
+    private Player player;
+    private PlayerInput playerInput;
+    private InputAction action;
+    private Renderer[] renderers;
+    private Collider boundsCollider;
+    private Transform canvasTransform;
+    private CanvasGroup group;
+    private Image bg;
+    private TMP_Text text;
+    private float alpha;
+    private float finishTimer;
+    private bool finishing;
+
+    public static WorldHintFloater Attach(GameObject target, TutorialStep step, string label,
+        string actionName = "", Sprite icon = null, float maxRange = 22f, float offset = 0.7f)
+    {
+        if (target == null || TutorialHints.IsDone(step)) return null;
+        if (target.TryGetComponent(out WorldHintFloater existing)) return existing;
+
+        var f = target.AddComponent<WorldHintFloater>();
+        f.step = step;
+        f.label = label;
+        f.inputActionName = actionName;
+        f.icon = icon;
+        f.maxRange = maxRange;
+        f.offset = offset;
+        return f;
+    }
+
+    private void Start()
+    {
+        if (TutorialHints.IsDone(step)) { Destroy(this); return; }
+
+        player = FindAnyObjectByType<Player>();
+        playerInput = player != null ? player.GetComponent<PlayerInput>() : null;
+        if (playerInput != null && !string.IsNullOrEmpty(inputActionName))
+            action = playerInput.actions.FindAction(inputActionName);
+
+        renderers = GetComponentsInChildren<Renderer>();
+        boundsCollider = GetComponent<Collider>();
+
+        BuildCanvas();
+        TutorialHints.OnCompleted += OnStepDone;
+    }
+
+    private void OnDisable() { if (canvasTransform != null) canvasTransform.gameObject.SetActive(false); }
+
+    private void OnDestroy()
+    {
+        TutorialHints.OnCompleted -= OnStepDone;
+        if (canvasTransform != null) Destroy(canvasTransform.gameObject);
+    }
+
+    private void OnStepDone(TutorialStep done)
+    {
+        if (done != step || finishing) return;
+        finishing = true;
+        finishTimer = 0.35f;
+        if (bg != null) bg.color = new Color(0.16f, 0.55f, 0.3f, 0.9f);
+    }
+
+    private void LateUpdate()
+    {
+        if (canvasTransform == null || player == null) return;
+
+        if (finishing)
+        {
+            finishTimer -= Time.deltaTime;
+            float t = Mathf.Clamp01(finishTimer / 0.35f);
+            group.alpha = t;
+            canvasTransform.localScale = Vector3.one * (0.018f * (1f + (1f - t) * 0.25f));
+            UpdatePose();
+            if (finishTimer <= 0f) Destroy(this);
+            return;
+        }
+
+        alpha = Mathf.MoveTowards(alpha, ShouldShow() ? 1f : 0f, Time.deltaTime * 6f);
+        group.alpha = alpha;
+        bool visible = alpha > 0.01f;
+        if (canvasTransform.gameObject.activeSelf != visible) canvasTransform.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        if (action != null)
+            text.text = $"<color=#FFE066>[{ButtonIcons.For(action, playerInput)}]</color> {label}";
+
+        UpdatePose();
+    }
+
+    private bool ShouldShow()
+    {
+        if (Dialogue.inDialogue || Time.timeScale == 0f) return false;
+        Vector3 center = TryGetBounds(out Bounds b) ? b.center : transform.position;
+        return Vector3.Distance(player.transform.position, center) <= maxRange;
+    }
+
+    private void UpdatePose()
+    {
+        if (Camera.main is not Camera cam) return;
+        Vector3 pos = TryGetBounds(out Bounds b)
+            ? new Vector3(b.center.x, b.max.y + offset, b.center.z)
+            : transform.position + Vector3.up * offset;
+
+        pos += cam.transform.up * (Mathf.Sin(Time.time * Mathf.PI) * 0.1f);
+        canvasTransform.SetPositionAndRotation(pos, cam.transform.rotation);
+    }
+
+    //-- combine all child mesh bounds so multi-part models like the spider dont clip the bubble
+    private bool TryGetBounds(out Bounds b)
+    {
+        bool found = false;
+        b = default;
+        if (renderers != null)
+        {
+            foreach (var r in renderers)
+            {
+                if (r == null || !r.enabled || r.gameObject.layer == 7 || r is ParticleSystemRenderer) continue;
+                if (!found) { b = r.bounds; found = true; }
+                else b.Encapsulate(r.bounds);
+            }
+        }
+        if (found) return true;
+        if (boundsCollider != null) { b = boundsCollider.bounds; return true; }
+        return false;
+    }
+
+    private void BuildCanvas()
+    {
+        //-- unparented so scaled props (like 100x fbx) dont distort the bubble
+        var go = new GameObject($"HintFloater_{name}", typeof(RectTransform));
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
+        canvasTransform = go.transform;
+        group = go.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+        ((RectTransform)go.transform).localScale = Vector3.one * 0.018f;
+
+        var pill = new GameObject("Pill", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+        pill.transform.SetParent(go.transform, false);
+        bg = pill.GetComponent<Image>();
+        bg.sprite = TutorialHints.PillSprite();
+        bg.type = Image.Type.Sliced;
+        bg.color = new Color(0.08f, 0.09f, 0.12f, 0.84f);
+        bg.raycastTarget = false;
+
+        var layout = pill.GetComponent<HorizontalLayoutGroup>();
+        layout.padding = new RectOffset(14, 14, 8, 8);
+        layout.spacing = 8f;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+
+        var fit = pill.GetComponent<ContentSizeFitter>();
+        fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        if (icon != null)
+        {
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            iconGo.transform.SetParent(pill.transform, false);
+            var img = iconGo.GetComponent<Image>();
+            img.sprite = icon;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            var le = iconGo.GetComponent<LayoutElement>();
+            le.preferredWidth = le.preferredHeight = 28f;
+        }
+
+        var textGo = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        textGo.transform.SetParent(pill.transform, false);
+        text = textGo.GetComponent<TextMeshProUGUI>();
+        text.text = label;
+        text.fontSize = 22f;
+        text.fontStyle = FontStyles.Bold;
+        text.color = Color.white;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.raycastTarget = false;
+
+        go.SetActive(false);
+    }
+}

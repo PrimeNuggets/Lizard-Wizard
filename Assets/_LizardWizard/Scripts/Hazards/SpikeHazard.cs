@@ -31,8 +31,22 @@ public class SpikeHazard : MonoBehaviour
 
     private float nextHitTime;
 
-    void OnTriggerStay(Collider other)
+    void OnTriggerEnter(Collider other)
     {
+        //-- shooting the cactus itself also shakes loose an attached fruit so you dont have to pixel-snipe it
+        var proj = other.GetComponentInParent<Projectiles>();
+        if (proj != null && proj.root != null && proj.root.GetComponent<Player>() != null)
+        {
+            foreach (var fruit in GetComponentsInChildren<CactusFruit>())
+            {
+                if (fruit.TryKnockDown())
+                {
+                    Destroy(proj.gameObject);
+                    return;
+                }
+            }
+        }
+
         //-- only the lizards body counts, not its attack hitboxes
         if (other is not CharacterController || Time.time < nextHitTime) return;
         if (!other.TryGetComponent(out Player player) || player.entityData == null) return;
