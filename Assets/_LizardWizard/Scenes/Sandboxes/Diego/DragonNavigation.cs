@@ -63,7 +63,6 @@ public class DragonNavigation : MonoBehaviour
         }
 
         Vector3 lookInDirection = target.position - transform.position;
-        lookInDirection.y = 0f;
 
         if(lookInDirection.sqrMagnitude > 0.001f)
         {
@@ -76,11 +75,7 @@ public class DragonNavigation : MonoBehaviour
                 );
         }
 
-        transform.position = Vector3.MoveTowards(
-                transform.position,
-                target.position,
-                flightSpeed * Time.deltaTime
-           );
+        transform.position += transform.forward * flightSpeed * Time.deltaTime;
 
         if (Vector3.Distance(transform.position, target.position) <= arrivalDistance)
         {

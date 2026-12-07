@@ -123,12 +123,23 @@ public class MenuUIScript : MonoBehaviour
         }
 
         //-- no mouse on a controller so highlight the first button to navigate from
-        if (Gamepad.current != null && EventSystem.current != null)
+        if (EventSystem.current != null)
         {
-            Selectable firstButton = pauseButtons != null && pauseButtons.Length > 0
-                ? pauseButtons[0]
-                : PauseMenu.GetComponentInChildren<Selectable>();
-            if (firstButton != null) EventSystem.current.SetSelectedGameObject(firstButton.gameObject);
+            // Clear any selection left over from the previous menu interaction.
+            EventSystem.current.SetSelectedGameObject(null);
+
+            // Select the first button only when using the controller.
+            if (GamepadUsed())
+            {
+                Selectable firstButton = pauseButtons != null && pauseButtons.Length > 0
+                    ? pauseButtons[0]
+                    : PauseMenu.GetComponentInChildren<Selectable>();
+
+                if (firstButton != null)
+                {
+                    EventSystem.current.SetSelectedGameObject(firstButton.gameObject);
+                }
+            }
         }
     }
     
