@@ -19,8 +19,8 @@ MonoBehaviour:
   cooldown: 0.75
   facingOffset: 0
   power: 2
-  knockback: {x: 0, y: 0, z: 3}
-  range: 5
+  knockback: {x: 0, y: 0, z: 6}
+  range: 7.5
   hitTime: 0
   pauseTime: 5
   recoverTime: 6
@@ -46,3 +46,9 @@ MonoBehaviour:
   spellObj: {fileID: 631337921903981496, guid: d3e68a639ec332f4f9f4e5f8c81f1f80, type: 3}
   objVelocity: {x: 0, y: 0, z: 10}
   decel: 1
+  objDecel: {x: 10, y: 15}
+  dropLifeTime: 0.6
+  fireAttachment: 1
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 73

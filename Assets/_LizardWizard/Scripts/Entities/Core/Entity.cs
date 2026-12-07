@@ -253,6 +253,10 @@ public class Entity : ScriptableObject
         }
         return normal;
     }
+    public Vector3 GetSpeed()
+    {
+        return momentum + storedMomentum + velocity;
+    }
     public void AlignToGround(float deltaTime)
     {
         if (visualRoot == null)
@@ -261,7 +265,7 @@ public class Entity : ScriptableObject
             return;
         }
 
-        UnityEngine.Vector3 movement = momentum + storedMomentum + velocity;
+        UnityEngine.Vector3 movement = GetSpeed();
         movement.y = 0;
 
         if (movement.sqrMagnitude > 0.0001f)
@@ -349,7 +353,7 @@ public class Entity : ScriptableObject
                 if (ctrl)
                 {
                     //air movement code here
-                    momentum += direction * (1.0f - Vector3.Dot(direction.normalized, (Vector3.Scale((storedMomentum + momentum + velocity), new Vector3(1f, 0f, 1f))).normalized));
+                    momentum += direction * (1.0f - Vector3.Dot(direction.normalized, (Vector3.Scale(GetSpeed(), new Vector3(1f, 0f, 1f))).normalized));
                     //TODO: reduce airstrafe strength
                 }
                 break;
@@ -361,7 +365,7 @@ public class Entity : ScriptableObject
                 if (ctrl)
                 {
                     //diving movement code here
-                    momentum += direction * (1.0f - Vector3.Dot(direction.normalized, (Vector3.Scale((storedMomentum + momentum + velocity), new Vector3(1f, 0f, 1f))).normalized));
+                    momentum += direction * (1.0f - Vector3.Dot(direction.normalized, (Vector3.Scale(GetSpeed(), new Vector3(1f, 0f, 1f))).normalized));
                     //TODO: reduce airstrafe strength
                     velocity.y -= 2.0f;//instantaneous fallspeed
                     momentum.y -= 1.0f;//gravity increase
@@ -449,7 +453,7 @@ public class Entity : ScriptableObject
         //State before moving. Used to check landings.
         LastState = GetStateType();
         //MOVE
-        Vector3 displacement = (momentum + storedMomentum + velocity) * dt;
+        Vector3 displacement = GetSpeed() * dt;
         //-- only snap when sliding/crouching on the ground and not moving up,
         //-- so going over the top of a dune still launches you
         bool canSnapToGround = groundSnapDistance > 0f && grounded && !jumped && ctrl && !hurtActive
@@ -488,11 +492,11 @@ public class Entity : ScriptableObject
                 momentum *= (
                     1.0f -
                     MathF.Pow(
-                        Vector3.Dot(GroundNormal.normalized, (storedMomentum + momentum + velocity).normalized),
+                        Vector3.Dot(GroundNormal.normalized, GetSpeed().normalized),
                         2f
                     )
                 );
-                storedMomentum *= 1.0f - MathF.Pow(Vector3.Dot(GroundNormal.normalized, (storedMomentum + momentum + velocity).normalized), 2f);
+                storedMomentum *= 1.0f - MathF.Pow(Vector3.Dot(GroundNormal.normalized, GetSpeed().normalized), 2f);
             }
             //-- TODO: landing check if we were spinning. within ~35 of upright = normal landing, otherwise animator.SetTrigger("Crash")
             //-- TODO: on crash turn off ctrl for the Crash clip (~2.2s) and reset combo

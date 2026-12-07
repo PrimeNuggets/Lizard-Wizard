@@ -58,7 +58,7 @@ public class Player : MonoBehaviour
         #endregion
         //=========================================
         #region Spells
-            public Transform firePosition;
+            public Transform aimPoint;
             private InputAction spell1Action;
             private InputAction spell2Action;
             private InputAction spell3Action;
@@ -233,8 +233,6 @@ public class Player : MonoBehaviour
                 }
             }
         #endregion
-
-
     }
     void FixedUpdate() //Using this saves a lot of fps
     {
@@ -492,7 +490,7 @@ public class Player : MonoBehaviour
             spells[slot] = Instantiate(spell);
             spells[slot].root = gameObject;
             spells[slot].rootData = entityData;
-            spells[slot].firePosition = firePosition;
+            spells[slot].aimPoint = aimPoint;
         }
     #endregion
     public Vector3 GetLookDir() { //Subject to move to Entity.cs
