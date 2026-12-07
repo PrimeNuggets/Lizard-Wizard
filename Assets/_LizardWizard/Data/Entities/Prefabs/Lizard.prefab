@@ -379,7 +379,7 @@ Transform:
   m_GameObject: {fileID: 1513647552745690194}
   serializedVersion: 2
   m_LocalRotation: {x: 0.15039815, y: -0, z: -0, w: 0.9886255}
-  m_LocalPosition: {x: 0, y: 0.44750023, z: -0.75}
+  m_LocalPosition: {x: 0, y: 0.52, z: -1.05}
   m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -956,6 +956,15 @@ MonoBehaviour:
   animator: {fileID: 8389071859309181978}
   swapIdleAndSlideAnimations: 0
   landingDustMaterial: {fileID: 2100000, guid: e823cd5b5d27c0f4b8256e7c12ee3e6d, type: 2}
+  hoverGlowMaterial: {fileID: 2100000, guid: 7bbc23b269d686441a0bb9f0b23b74c4, type: 2}
+  hoverGlowColor: {r: 0.08, g: 0.32, b: 0.95, a: 1}
+  hoverGlowRate: 70
+  hoverCloudSize: 1
+  hoverCloudOpacity: 0.9
+  tailSwing: 1
+  tailStiffness: 3
+  xEyesModel: {fileID: 919132149155446097, guid: 43017f1f2f98aac429c4d3b5dbad4d69, type: 3}
+  xEyesTime: 0.8
 --- !u!54 &4758410650257725370
 Rigidbody:
   m_ObjectHideFlags: 0

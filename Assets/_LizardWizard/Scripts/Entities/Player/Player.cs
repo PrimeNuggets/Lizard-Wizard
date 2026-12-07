@@ -53,6 +53,7 @@ public class Player : MonoBehaviour
             private float trickBoostRemaining;
             private Vector3 trickBoostDirection;
             private bool trickBoostAppliedThisTick;
+            private float slideHintTime;
         #endregion
         //=========================================
         #region Spells
@@ -276,6 +277,13 @@ public class Player : MonoBehaviour
                 movementToAchieve -= wholeMovingUnits;
             }
 
+            //-- count a short slide so the slide hint clears
+            if (!TutorialHints.IsDone(TutorialStep.Slide) && crouchPressed && entityData.entChar.isGrounded && movement.magnitude > 0.02f)
+            {
+                slideHintTime += Time.fixedDeltaTime;
+                if (slideHintTime >= 0.5f) TutorialHints.Complete(TutorialStep.Slide);
+            }
+
             bool landed = !wasGrounded && entityData.entChar.isGrounded;
 
             bool trickBoostCheck = true;
@@ -311,6 +319,10 @@ public class Player : MonoBehaviour
 
             //-- half+ flip landing = boost + sand puff + rumble + text
             lizardAnimation.SampleSpinProgress();
+            if (lizardAnimation != null && lizardAnimation.spinProgress >= 0.5f)
+            {
+                TutorialHints.Complete(TutorialStep.Flip);
+            }
             if (trickBoostCheck && lizardAnimation != null && lizardAnimation.spinProgress >= 0.5f)
             {
                 //-- boost the way we're moving, or where the camera faces if we landed standing still
@@ -327,6 +339,12 @@ public class Player : MonoBehaviour
                 lizardAnimation.PlayTrickLanding(boostDirection);
                 GetComponent<ControllerHaptics>()?.Play(0.7f, 0.45f, 0.19f);
                 menu?.ShowTrickBoost();
+                TutorialHints.Complete(TutorialStep.TrickBoost);
+            }
+            else if (landed && jumped && lizardAnimation != null && lizardAnimation.spinProgress >= LizardAnimation.SpinCommitProgress)
+            {
+                TutorialHints.ReportMissedTrickLanding();
+                lizardAnimation.PlayTumble(movement); //-- messed up the landing, he rolls
             }
             //NOTE: This implementation of a 'released' function hypothetically might miss sometimes.
             //Stress testing i havent gotten it to miss yet, but if it starts missing(esp in high framerate) try changing updateMode to FixedUpdate
@@ -343,6 +361,8 @@ public class Player : MonoBehaviour
             entityData?.AfterTick();
             //-- keep the slide pose during the boost even if we bounce off a dune for a frame
             if (IsTrickBoosting && entityData.animator != null) entityData.animator.SetBool("Grounded", true);
+            //-- same for the tumble, or the landing delay flips it straight back to the air pose
+            if (lizardAnimation != null && lizardAnimation.IsTumbling && entityData.animator != null) entityData.animator.SetBool("Grounded", true);
         #endregion
         KeepSnoutOutOfWalls();
         KeepCameraOutOfWalls();
@@ -427,6 +447,7 @@ public class Player : MonoBehaviour
         void OnSpell(int slot)
         {
             if (slot >= spells.Length) return;
+            if (slot == 1 && spells[slot].CanActivate()) TutorialHints.Complete(TutorialStep.SteamDash);
             currentAttack = spells[slot];
             spells[slot].CastSpellDown();
         }
