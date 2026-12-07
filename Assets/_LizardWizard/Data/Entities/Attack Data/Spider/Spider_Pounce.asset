@@ -21,7 +21,7 @@ MonoBehaviour:
   power: 20
   knockback: {x: 0, y: -5, z: 5}
   range: 7
-  hitTime: 0
+  hitTime: 20
   pauseTime: 10
   recoverTime: 17
   drainWater: 0
@@ -37,5 +37,6 @@ MonoBehaviour:
     blink: 1
     blinksPerSecond: 6
   flags:
-  - jump
+  - full_jump
   - no_animtime
+  - bounce_off_target
