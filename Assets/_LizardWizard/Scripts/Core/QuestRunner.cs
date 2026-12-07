@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections;
 using TMPro;
+using UnityEngine.InputSystem;
 
 [DisallowMultipleComponent]
 public class QuestRunner : MonoBehaviour
@@ -15,10 +16,18 @@ public class QuestRunner : MonoBehaviour
     [SerializeField] private Canvas achievementDone;
     [SerializeField] private float achivementDisplay = 3f;
     [SerializeField] private TMP_Text achievementText;
+    
+    [SerializeField] private UnityEngine.UI.Image questHolder;
+    [SerializeField] private TMP_Text questText;
 
     private readonly Queue<Quests> achievementQueue = new Queue<Quests>();
     private readonly HashSet<Quests> trackedAchievements = new HashSet<Quests>();
     private bool achievementComplete;
+
+    [Header("Achievement Animation")]
+    [SerializeField, Min(0.01f)] private float spinDuration = 0.4f;
+    [SerializeField, Min(0.01f)] private float settleDuration = 0.15f;
+    [SerializeField, Min(1f)] private float overshootScale = 1.15f;
 
     [Serializable]
     public class Process {
@@ -47,6 +56,17 @@ public class QuestRunner : MonoBehaviour
 
     void Update()
     {
+        if (Keyboard.current.rKey.wasPressedThisFrame && questText != null)
+        {
+            bool showQuest = !questText.enabled;
+
+            questText.enabled = showQuest;
+
+            if (questHolder != null)
+            {
+                questHolder.enabled = showQuest;
+            }
+        }
     }
 
     public void StartQuest(Quests quest)
@@ -210,21 +230,84 @@ public class QuestRunner : MonoBehaviour
 
     private IEnumerator showAchievement()
     {
+        RectTransform textRect = achievementText.rectTransform;
+
+        Vector3 originalScale = textRect.localScale;
+        Quaternion originalRotation = textRect.localRotation;
+
         while (achievementQueue.Count > 0)
         {
             Quests achievement = achievementQueue.Dequeue();
-
             achievementText.text = $"{achievement.questName} acquired!";
 
+            textRect.localScale = Vector3.zero;
+            textRect.localRotation = originalRotation;
             achievementDone.enabled = true;
+
+            yield return AnimateAchievement(
+                textRect, originalScale, originalRotation,
+                0f, overshootScale,
+                0f, 360f,
+                spinDuration
+            );
+
+            yield return AnimateAchievement(
+                textRect, originalScale, originalRotation,
+                overshootScale, 1f,
+                360f, 360f,
+                settleDuration
+            );
 
             yield return new WaitForSecondsRealtime(achivementDisplay);
 
+            yield return AnimateAchievement(
+                textRect, originalScale, originalRotation,
+                1f, overshootScale,
+                360f, 360f,
+                settleDuration
+            );
+
+            yield return AnimateAchievement(
+                textRect, originalScale, originalRotation,
+                overshootScale, 0f,
+                360f, 0f,
+                spinDuration
+            );
+
             achievementDone.enabled = false;
+
+            textRect.localScale = originalScale;
+            textRect.localRotation = originalRotation;
 
             yield return new WaitForSecondsRealtime(0.25f);
         }
 
         achievementComplete = false;
+    }
+
+    private IEnumerator AnimateAchievement(
+        RectTransform rect, Vector3 originalScale, Quaternion originalRotation, float startScale, float endScale,
+        float startAngle, float endAngle, float duration
+        )
+    {
+        float timeElapsed = 0f;
+
+        while (timeElapsed < duration)
+        {
+            float progress = timeElapsed / duration;
+            float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+
+            float scale = Mathf.Lerp(startScale, endScale, easedProgress);
+            float angle = Mathf.Lerp(startAngle, endAngle, easedProgress);
+
+            rect.localScale = originalScale * scale;
+            rect.localRotation = originalRotation * Quaternion.Euler(0f, 0f, angle);
+
+            timeElapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        rect.localScale = originalScale * endScale;
+        rect.localRotation = originalRotation * Quaternion.Euler(0f, 0f, endAngle);
     }
 }
