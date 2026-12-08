@@ -139,6 +139,9 @@ public class ProjectileCollider : AttackCollider
         switch (enemyType)
         {
             case Aspect.aspect.Enemy:
+                //-- spider chitters now and then when it gets shot
+                if (enemy.GetComponent<SpiderAI>() != null && UnityEngine.Random.value < 0.35f && AudioManager.instance != null)
+                    AudioManager.instance.PlaySFX("SpiderHit");
                 break;
             case Aspect.aspect.NPC:
                 break;

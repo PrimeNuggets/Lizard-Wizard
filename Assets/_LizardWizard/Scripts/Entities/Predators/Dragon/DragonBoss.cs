@@ -18,6 +18,7 @@ public class DragonBoss : EnemyAI
     private DragonVisual visual;
     private float recoilEndTime;
     private bool defeated;
+    private Player hintLizard;
 
     //-- the state machine can listen to this to decide what to do after getting hit
     public event Action<WeakSpot> WeakSpotHit;
@@ -40,9 +41,19 @@ public class DragonBoss : EnemyAI
         {
             if (spot.Type != WeakSpotType.Mouth) continue;
             WorldHintFloater.Attach(spot.gameObject, null, "Jump and land on its head!",
-                maxRange: 27f, offset: 0.7f, visibleWhen: () => IsCharging && spot.Exposed);
+                maxRange: 27f, offset: 0.7f, visibleWhen: () => ShowHeadHint(spot));
             break;
         }
+    }
+
+    //-- no hint once the lizard jumps, or when the dragon is up high (flying / on a pillar)
+    bool ShowHeadHint(WeakSpot spot)
+    {
+        if (!IsCharging || !spot.Exposed || WingsActive || Target == null) return false;
+        if (transform.position.y - Target.transform.position.y > 2f) return false;
+
+        if (hintLizard == null) Target.TryGetComponent(out hintLizard);
+        return hintLizard == null || hintLizard.entityData == null || hintLizard.entityData.grounded;
     }
 
     //-- Entity only turns the model toward where it's moving, and the dragon doesn't walk around,

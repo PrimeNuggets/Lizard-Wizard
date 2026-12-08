@@ -80,6 +80,60 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 80ad5626d61941c19168cf96398787e6, type: 3}
   - name: DragonDefeated
     clip: {fileID: 8300000, guid: d844a27d8b49430a8d903a16cc9109fc, type: 3}
+  - name: LizardJump_1
+    clip: {fileID: 8300000, guid: f5ddf73557ba401d9ff63aea0ca28c7c, type: 3}
+  - name: LizardJump_2
+    clip: {fileID: 8300000, guid: 42db9354033a44d59b96ea210a60dedb, type: 3}
+  - name: LizardJump_3
+    clip: {fileID: 8300000, guid: 182ec29a96f34538b9616d5f33294a64, type: 3}
+  - name: LizardJump_4
+    clip: {fileID: 8300000, guid: c83c7938f1ac489fb343c19bca5a7ca2, type: 3}
+  - name: LizardJump_5
+    clip: {fileID: 8300000, guid: 9f8862f3a6e845d2a84a1063d810eaa6, type: 3}
+  - name: LizardLand
+    clip: {fileID: 8300000, guid: d852559eb26c4b2990facc716b679bec, type: 3}
+  - name: LizardCrash_1
+    clip: {fileID: 8300000, guid: 79577f9d0d4a42c6b26432b87cb653e5, type: 3}
+  - name: LizardCrash_2
+    clip: {fileID: 8300000, guid: 2fa393c8f2dc42fe867f9cd29a6c0e0b, type: 3}
+  - name: LizardCrash_3
+    clip: {fileID: 8300000, guid: db02224c6a9b49529cde500c27930647, type: 3}
+  - name: LizardCrash_4
+    clip: {fileID: 8300000, guid: de5e4305d9c0493bbff5c24d3b1974df, type: 3}
+  - name: LizardCrash_5
+    clip: {fileID: 8300000, guid: 23e63ed919ab49d7a0721fdfb07ef01c, type: 3}
+  - name: CactusHit_1
+    clip: {fileID: 8300000, guid: 7a07403a05d34bed95275118e49fa88f, type: 3}
+  - name: CactusHit_2
+    clip: {fileID: 8300000, guid: a961468ff6354ebc83af5a04fdc73e40, type: 3}
+  - name: CactusHit_3
+    clip: {fileID: 8300000, guid: 2827b157b86c473086a47aa97925b965, type: 3}
+  - name: CactusHit_4
+    clip: {fileID: 8300000, guid: 6574394b498e4b48a45d93baac55bf08, type: 3}
+  - name: CactusHit_5
+    clip: {fileID: 8300000, guid: 6181c76da1764878b31d97ae7475afc1, type: 3}
+  - name: TrickDash_1
+    clip: {fileID: 8300000, guid: 496b8937e2574947ad71172281d72b25, type: 3}
+  - name: TrickDash_2
+    clip: {fileID: 8300000, guid: d818ac99878e4b0aadc7611befcdb995, type: 3}
+  - name: TrickDash_3
+    clip: {fileID: 8300000, guid: 2c717fafd3bb4da7838ed262d3d88dd4, type: 3}
+  - name: TrickDash_4
+    clip: {fileID: 8300000, guid: 94534e8abc4b4aaf8293513e7a262f90, type: 3}
+  - name: TrickDash_5
+    clip: {fileID: 8300000, guid: 420ade2901ab4e29bd8e6d629a3bd0f2, type: 3}
+  - name: DragonFireball
+    clip: {fileID: 8300000, guid: 34b5c772fbbd4b1591ad3bf3fd71db7d, type: 3}
+  - name: SpiderHit
+    clip: {fileID: 8300000, guid: a9ca13b252cb42e5ac878c9c53cf38c5, type: 3}
+  - name: Dash_1
+    clip: {fileID: 8300000, guid: 0e4c1e3bd3704d24a5512e4e8381df62, type: 3}
+  - name: Dash_2
+    clip: {fileID: 8300000, guid: 9660f6a63163490486b042cdb7e1e215, type: 3}
+  - name: Dash_3
+    clip: {fileID: 8300000, guid: c03daa65477a41fba7ce93b4c3140dcb, type: 3}
+  - name: Dash_4
+    clip: {fileID: 8300000, guid: a1b5fef5b2444743855876a0257cb336, type: 3}
   musicVolume: 0.5
   sfxVolume: 1
   startMusic: Explore

@@ -119,5 +119,11 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(s.clip, sfxVolume);
     }
 
+    //-- for sounds with a few takes (name_1, name_2...), picks one so it doesnt sound copy pasted
+    public void PlayRandomSFX(string name, int takes)
+    {
+        PlaySFX(name + "_" + Random.Range(1, takes + 1));
+    }
+
     //-- TODO 3d sounds (lizard noise), hook volume up to the pause menu
 }

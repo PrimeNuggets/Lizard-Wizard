@@ -21,3 +21,26 @@ Pixabay, free under the Pixabay Content License (https://pixabay.com/service/lic
   https://pixabay.com/sound-effects/film-special-effects-water-splash-229315/
 - Lizard sound: Iguana by SondangSirait419
   https://pixabay.com/sound-effects/nature-iguana-220061/
+
+CC0 (public domain, no credit needed but listing them anyway)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Kenney, Impact Sounds
+https://kenney.nl/assets/impact-sounds
+- Jump, random take: footstep_grass 000-004
+- Landing: footstep_snow 000
+- Hard fall / tumble, random take: impactSoft_heavy 000-004
+- Bumping into a cactus, random take: impactMining 000-004
+
+qubodup, Swish - bamboo stick weapon swhoshes
+https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- Dash after a trick, random take: swosh 09, 02, 27, 04, 25
+- Left click dash, random take: swosh 01, 06, 10, 11
+
+qubodup, Sand spell
+https://opengameart.org/content/sand-spell
+- Dragon shooting fireballs, only sometimes
+
+rubberduck, 80 CC0 creature SFX
+https://opengameart.org/content/80-cc0-creature-sfx
+- Shooting a spider, only sometimes: bug_03

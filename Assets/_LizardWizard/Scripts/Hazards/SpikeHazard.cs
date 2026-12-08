@@ -86,6 +86,7 @@ public class SpikeHazard : MonoBehaviour
 
         if (target.grounded && knockback.y > 0f) target.SetStateType('A', false);
         target.BeginHurt(stunFrames, knockback, recoverFrames);
+        if (AudioManager.instance != null) AudioManager.instance.PlayRandomSFX("CactusHit", 5);
 
         if (damage > 0f && lizard.TryGetComponent(out PaletteReciever reciever))
         {

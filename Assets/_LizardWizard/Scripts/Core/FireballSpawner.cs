@@ -17,6 +17,8 @@ public class FireballSpawner : MonoBehaviour
         {
             time = timetospawn;
             activeFireballs.RemoveAll(ball => ball == null);
+            //-- the spell sound is loud, so only some volleys get it
+            if (Random.value < 0.25f && AudioManager.instance != null) AudioManager.instance.PlaySFX("DragonFireball");
             for (int i = 0; i < 5; i++)
             {
                 //-- starts flying out the way it spawned, fireballSwarming bends it toward the lizard
