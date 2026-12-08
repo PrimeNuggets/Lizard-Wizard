@@ -313,7 +313,7 @@ public sealed class LizardAnimation : MonoBehaviour
     private static float GroundSpeed(Entity data)
     {
         if (data == null) return 0f;
-        Vector3 move = data.momentum + data.storedMomentum + data.velocity;
+        Vector3 move = data.GetSpeed();
         move.y = 0f;
         return move.magnitude;
     }
