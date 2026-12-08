@@ -752,7 +752,7 @@ GameObject:
   - component: {fileID: 7334572558071058003}
   m_Layer: 0
   m_Name: Lizard
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -884,7 +884,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 73
   snoutRadius: 0.03
-  firePosition: {fileID: 7235272817771240344}
+  aimPoint: {fileID: 7235272817771240344}
   spells:
   - {fileID: 11400000, guid: c69a926d0ac37844aba9f4c6f40025d9, type: 2}
   - {fileID: 11400000, guid: 0c4e938fba894fe4dbedc46f9c291568, type: 2}
@@ -902,14 +902,14 @@ MonoBehaviour:
     m_Bits: 8
   checkThresholds:
   - name: Perfect
-    min: -20
-    max: 20
+    min: -30
+    max: 30
   - name: Good
-    min: -35
-    max: 35
-  - name: Ok
     min: -60
     max: 60
+  - name: Ok
+    min: -90
+    max: 90
   - name: Bad
     min: -180
     max: 180
@@ -2205,7 +2205,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '+ '
+  m_text: +
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

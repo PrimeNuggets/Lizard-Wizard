@@ -7,6 +7,11 @@ public class SpellData : AttackData, ISpell
 {//This will be used for ALL spells!
 //implements the following behaviours:
 //Holding an amount of 'power' that shrinks over time
+    public enum FireAttachment
+    {
+        Root,
+        Head,
+    }
     [SerializeField] private float cost;
     [SerializeField] private ISpell.Elements element;
     [Tooltip("Shows up in the spell slot on the hud")] public Sprite icon;
@@ -19,9 +24,13 @@ public class SpellData : AttackData, ISpell
     [Tooltip("Attach the desired prefab for the spell projectile/VFX")] public GameObject spellObj;
     public Vector3 objVelocity;
     [LabelOverride("Decelerates?")] public bool decel;
+    public Vector2 objDecel;
+    public float dropLifeTime = 0.6f;
+    public FireAttachment fireAttachment;
+    public LayerMask aimMask;
     [NonSerialized] public GameObject root;
     [NonSerialized] public Entity rootData;
-    [NonSerialized] public Transform firePosition;
+    [NonSerialized] public Transform aimPoint;
     private bool charging;
     private float cooldownRemaining;
 
@@ -96,18 +105,67 @@ public class SpellData : AttackData, ISpell
                 //Spell Volume is proportional to power. Subject to change
                 rootData.noiseChannel.Raise(root.transform.position, root.GetComponent<Aspect>(), power);
             }
+            var projSettings = spellObj.GetComponent<Projectiles>();
+            Transform origin = null;
+            switch (fireAttachment)
+            {
+                case FireAttachment.Head:
+                    foreach (Transform child in rootData.visualRoot.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (child.name == "Snout")
+                        {
+                            origin = child;
+                            break;
+                        }
+                    }
+                    break;
+                default:
+                    origin = rootData.visualRoot;
+                    break;
+            }
+            Vector3 spawnPosition = origin.TransformPoint(projSettings.fireOffset);
             
-            Quaternion rotation = Quaternion.LookRotation(forward);
+            Vector3 shotDirection = (aimPoint.position - spawnPosition).normalized;
+            if (player != null)
+            {
+                Camera cam = player.GetComponentInChildren<Camera>();
+                Canvas canvas = aimPoint.GetComponentInParent<Canvas>();
+                Camera uiCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
 
-            var projObj = Instantiate(spellObj, firePosition.position, rotation);
+                Vector2 crosshairScreenPos = RectTransformUtility.WorldToScreenPoint(uiCam, aimPoint.position);
+                Ray aimRay = cam.ScreenPointToRay(crosshairScreenPos);
+
+                float fallbackDist = range;
+                Vector3 targetPosition = aimRay.GetPoint(fallbackDist);
+                float closestDist = float.PositiveInfinity;
+                foreach (RaycastHit hit in Physics.RaycastAll(aimRay, fallbackDist, aimMask, QueryTriggerInteraction.Ignore))
+                {
+                    if (hit.collider.transform.IsChildOf(root.transform)) continue;
+
+                    if (hit.distance < closestDist){
+                        closestDist = hit.distance;
+                        targetPosition = hit.point;
+                    }
+                }
+
+                shotDirection = (targetPosition - spawnPosition).normalized;
+            }
+            Quaternion rotation = Quaternion.LookRotation(shotDirection);
+
+            var projObj = Instantiate(spellObj, spawnPosition, rotation);
             var projectile = projObj.GetComponent<Projectiles>();
 
             projectile.data = Instantiate(this);
             projectile.root = root;
-            projectile.velocity = rotation * objVelocity;
+            Vector3 inheritVel = Vector3.Project(rootData.GetSpeed(), shotDirection);
+            projectile.velocity = inheritVel + rotation * objVelocity;
             projectile.lifeTime = cooldown;
 
-            if (decel) projectile.decel = range;
+            if (decel) {
+                projectile.range = range;
+                projectile.decel = objDecel;
+                projectile.dropLifeTime = dropLifeTime;
+            }
 
             if (AudioManager.instance != null) AudioManager.instance.PlaySFX("WaterShot"); //-- cast sound
         }

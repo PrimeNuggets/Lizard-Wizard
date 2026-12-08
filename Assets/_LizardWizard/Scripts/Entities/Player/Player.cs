@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -55,10 +56,11 @@ public class Player : MonoBehaviour
             private Vector3 trickBoostDirection;
             private bool trickBoostAppliedThisTick;
             private float slideHintTime;
+            private float jumpSpinProgress;
         #endregion
         //=========================================
         #region Spells
-            public Transform firePosition;
+            public Transform aimPoint;
             private InputAction spell1Action;
             private InputAction spell2Action;
             private InputAction spell3Action;
@@ -233,8 +235,6 @@ public class Player : MonoBehaviour
                 }
             }
         #endregion
-
-
     }
     void FixedUpdate() //Using this saves a lot of fps
     {
@@ -279,16 +279,25 @@ public class Player : MonoBehaviour
             Vector3 previousPosition = transform.position;
 
             //-- jumping again ends the boost early
-            if (jumpPressed && wasGrounded) trickBoostRemaining = 0f;
+            if (jumpPressed && wasGrounded && entityData.ctrl) {
+                trickBoostRemaining = 0f;
+                jumpSpinProgress = 0f;
+            }
             //-- boost fades from full speed to 0 over the duration
             Vector3 boostVelocity = Vector3.zero;
             if (IsTrickBoosting)
             {
                 trickBoostAppliedThisTick = true;
-                boostVelocity = trickBoostDirection * (trickBoostSpeed * trickBoostRemaining / TrickBoostDuration);
+                //boostVelocity = trickBoostDirection * (trickBoostSpeed * trickBoostRemaining / TrickBoostDuration);
                 trickBoostRemaining = Mathf.Max(0f, trickBoostRemaining - Time.fixedDeltaTime);
             } else trickBoostSpeed = TrickBoostSpeed;
-            entityData.ApplyMove(move, jumpPressed && entityData.ctrl, cameraRef.transform, boostVelocity);
+            if (!wasGrounded && lizardAnimation != null)
+            {
+                lizardAnimation.SampleSpinProgress();
+
+                jumpSpinProgress = Mathf.Max(jumpSpinProgress, lizardAnimation.spinProgress);
+            }
+            entityData.ApplyMove(move, jumpPressed && entityData.ctrl, cameraRef.transform);
 
             Vector3 movement = transform.position - previousPosition;
             movement.y = 0f;
@@ -312,13 +321,13 @@ public class Player : MonoBehaviour
 
             bool landed = !wasGrounded && entityData.entChar.isGrounded;
 
-            bool trickBoostCheck = true;
-            int trickLandingCheck = 0;
+            int[] trickLandingChecks = new int[2];
 
             if (landed && jumped)
             {
-                foreach (var landing in landingChecks)
+                for (var i = 0; i < landingChecks.Count(); i++)
                 {
+                    var landing = landingChecks[i];
                     int threshIndex = landing.Check();
                     if (threshIndex != -1)
                     {
@@ -326,55 +335,35 @@ public class Player : MonoBehaviour
                         switch (checkThresholds[threshIndex].name)
                         {
                             case "Perfect":
-                                trickLandingCheck += 2; //Max 4
+                                trickLandingChecks[i] = 2; //Max 4
                                 break;
                             case "Good":
-                                trickLandingCheck += 1; //Max 2
+                                trickLandingChecks[i] = 1; //Max 2
                                 break;
                             case "Ok":
+                                trickLandingChecks[i] = 0;
                                 break;
                             default:
-                                trickLandingCheck -= 1; //Min -2
-                                trickBoostCheck = false;
+                                trickLandingChecks[i] = -1; //Min -2
                                 break;
                         }
                     }
                 }
-            }
-            trickBoostCheck &= trickLandingCheck > 0; //If no foot has a bad landing & landing score > 0
 
-            //-- half+ flip landing = boost + sand puff + rumble + text
-            lizardAnimation.SampleSpinProgress();
-            if (lizardAnimation != null && lizardAnimation.spinProgress >= 0.5f)
-            {
-                TutorialHints.Complete(TutorialStep.Flip);
+                //-- half+ flip landing = boost + sand puff + rumble + text
+                ProcessTrick(movement, jumpSpinProgress, trickLandingChecks);
+                if (trickLandingChecks.Sum() <= -2)
+                {
+                    Debug.Log($"Crash Landing: {trickLandingChecks.Sum()}");
+                    Tumble(movement, -0.25f); //Lesser punishment for not attempting a trick
+                }
             }
-            if (trickBoostCheck && lizardAnimation != null && lizardAnimation.spinProgress >= 0.5f)
-            {
-                //-- boost the way we're moving, or where the camera faces if we landed standing still
-                Vector3 boostDirection = movement.sqrMagnitude > 0.0001f
-                    ? movement.normalized
-                    : Vector3.ProjectOnPlane(cameraRef.transform.forward, Vector3.up).normalized;
-                trickBoostDirection = boostDirection;
-                trickBoostRemaining = TrickBoostDuration;
+            /*
+                NOTE: This implementation of a 'released' function hypothetically might miss sometimes.
 
-                //Trick Speed Mod
-                trickBoostSpeed *= lizardAnimation.spinProgress;
-                trickBoostSpeed *= 1f + (float)trickLandingCheck / 10f; //2 Perfects == 1.4x Speed
-
-                lizardAnimation.PlayTrickLanding(boostDirection);
-                GetComponent<ControllerHaptics>()?.Play(0.7f, 0.45f, 0.19f);
-                menu?.ShowTrickBoost();
-                TutorialHints.Complete(TutorialStep.TrickBoost);
-            }
-            else if (landed && jumped && lizardAnimation != null && lizardAnimation.spinProgress >= LizardAnimation.SpinCommitProgress)
-            {
-                TutorialHints.ReportMissedTrickLanding();
-                lizardAnimation.PlayTumble(movement); //-- messed up the landing, he rolls
-            }
-            //NOTE: This implementation of a 'released' function hypothetically might miss sometimes.
-            //Stress testing i havent gotten it to miss yet, but if it starts missing(esp in high framerate) try changing updateMode to FixedUpdate
-            //or move this to update ig idk
+                Stress testing i havent gotten it to miss yet, but if it starts missing(esp in high framerate) try changing updateMode to FixedUpdate
+                or move this to update ig idk
+            */
             if (crouchAction.WasReleasedThisFrame())
             {
                 OnCrouchReleased();
@@ -473,6 +462,70 @@ public class Player : MonoBehaviour
         {
             entityData.CrouchUp();
         }
+        void ProcessTrick(Vector3 movement, float spinProgress, int[] landingChecks)
+        {
+            if (lizardAnimation == null) return;
+            if (spinProgress < LizardAnimation.SpinCommitProgress) return; //Trick not attempted
+
+            bool anyBad = landingChecks.Any(result => result < 0);
+            bool anyGood = landingChecks.Any(result => result > 0);
+            if (anyBad) {
+                FailTrick(movement, landingChecks);
+            } else if (spinProgress >= 0.5f) {
+                if (anyGood) {
+                    CompleteTrick(movement, landingChecks);
+                } else Debug.Log($"Landed Trick: {landingChecks.Sum()}\nNo Boost Applied");
+            } else Debug.Log($"Landed Incomplete Trick: No Boost Applied");
+        }
+        void FailTrick(Vector3 movement, int[] landingChecks)
+        {
+            int badFeet = landingChecks.Count(result => result < 0);
+
+
+            Debug.Log($"Missed Trick: {landingChecks.Sum()}\nBad Landing");
+            TutorialHints.ReportMissedTrickLanding();
+            float retainedMomentum = badFeet >= 2 ? -0.5f : 0f;
+            Tumble(movement, retainedMomentum); //-- messed up the landing, he rolls
+        }
+        void CompleteTrick(Vector3 movement, int[] landingChecks)
+        {
+            var landingCheck = landingChecks.Sum();
+            Debug.Log($"Landed Trick: {landingCheck}");
+            TutorialHints.Complete(TutorialStep.Flip);
+            //-- boost the way we're moving, or where the camera faces if we landed standing still
+            Vector3 boostDirection = movement.sqrMagnitude > 0.0001f
+                ? movement.normalized
+                : Vector3.ProjectOnPlane(cameraRef.transform.forward, Vector3.up).normalized;
+            trickBoostDirection = boostDirection;
+            trickBoostRemaining = TrickBoostDuration;
+
+            //Trick Speed Mod
+            trickBoostSpeed = (
+                TrickBoostSpeed *
+                (1f + jumpSpinProgress) *
+                (1f + (float)landingCheck / 10f)
+            ); //2 Perfects == 1.4x Speed
+            Vector3 boost = trickBoostDirection * trickBoostSpeed;
+            if (entityData.grounded)
+            {
+                boost = Vector3.ProjectOnPlane(boost, entityData.GroundNormal).normalized * trickBoostSpeed;
+            }
+
+            entityData.momentum += boost;
+
+            lizardAnimation.PlayTrickLanding(boostDirection);
+            GetComponent<ControllerHaptics>()?.Play(0.7f, 0.45f, 0.19f);
+            menu?.ShowTrickBoost();
+            TutorialHints.Complete(TutorialStep.TrickBoost);
+        }
+        void Tumble(Vector3 movement, float momentumMod = 1f)
+        {
+            lizardAnimation?.PlayTumble(movement);
+            
+            entityData.momentum *= momentumMod;
+            entityData.storedMomentum *= momentumMod;
+            trickBoostRemaining = 0f;
+        }
     #endregion
     #region Spell Methods
         void OnSpell(int slot)
@@ -492,15 +545,19 @@ public class Player : MonoBehaviour
             spells[slot] = Instantiate(spell);
             spells[slot].root = gameObject;
             spells[slot].rootData = entityData;
-            spells[slot].firePosition = firePosition;
+            spells[slot].aimPoint = aimPoint;
         }
     #endregion
     public Vector3 GetLookDir() { //Subject to move to Entity.cs
-       //OKAY IM DOING DUMB SHIT FOR THIS
-       //the children gotta be in the right order
-       //camera ref is 2nd, camera 1st inside that, reticle 1st inside that
-       //dumbass way to do this smh my head
-       //-vv
+        /*
+            OKAY IM DOING DUMB SHIT FOR THIS
+            the children gotta be in the right order
+            
+            camera ref is 2nd, camera 1st inside that, reticle 1st inside that
+            
+            dumbass way to do this smh my head
+            -vv
+        */
         return entityData.GetLookDir(GetComponentInChildren<Camera>(), transform.GetChild(1).GetChild(0).GetChild(0));
     }
     #region Quest Methods
