@@ -313,6 +313,20 @@ MonoBehaviour:
   - key: 6
     value:
       maxTime: 0
+  lootTables:
+  - items:
+    - trinket: {fileID: 0}
+      weight: 70
+      min: 1
+      max: 1
+      disabled: 0
+    - trinket: {fileID: 11400000, guid: 1d5bedff8b3bcc2419cd4cf3f993a220, type: 2}
+      weight: 30
+      min: 1
+      max: 1
+      disabled: 0
+    rolls: 1
+    bonusRolls: 0
   mesh: {fileID: 4799564899094114277}
   minimapIcon: {fileID: 1703710400648198481}
 --- !u!54 &5944893694182298146

@@ -468,10 +468,11 @@ public class Player : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         TrinketPickup pickup = other.GetComponentInParent<TrinketPickup>();
+        if (pickup == null) return;
+
+        if (!pickup.collected) trinketInventory.AddToInventory(pickup.trinket);
 
         pickup.collected = true;
-
-        trinketInventory.AddToInventory(pickup.trinket);
 
         Debug.Log(
             $"Inventory object: {trinketInventory.gameObject.name}, " +

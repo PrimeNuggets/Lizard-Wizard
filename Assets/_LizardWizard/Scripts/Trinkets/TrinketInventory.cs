@@ -3,10 +3,19 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.Events;
 
+[RequireComponent(typeof(Player))]
 public class TrinketInventory : MonoBehaviour
 {
     public List<InventorySlot> playerTrinkets = new List<InventorySlot>();
     public UnityEvent onInventoryChanged = new UnityEvent();
+    Player player;
+    float storedTime;
+
+    void Awake()
+    {
+        player = GetComponent<Player>();
+        storedTime = Time.fixedTime;
+    }
 
     public void AddToInventory(TrinketDefinition _trinket)
     {
@@ -22,6 +31,22 @@ public class TrinketInventory : MonoBehaviour
 
         playerTrinkets.Add(new InventorySlot(_trinket));
         onInventoryChanged.Invoke();
+    }
+    void FixedUpdate()
+    {
+        foreach (var slot in playerTrinkets)
+        {
+            switch (slot.Trinket.internalName)
+            {
+                case "water_regen_trinket":
+                    float cooldown = Mathf.Max(5 / slot.amount, 1);
+                    if (Time.fixedTime >= storedTime + cooldown) {
+                        player.entityData.water.Set(player.entityData.water.GetCurrent() + 5);
+                        storedTime = Time.fixedTime;
+                    }
+                    break;
+            }
+        }
     }
 }
 
