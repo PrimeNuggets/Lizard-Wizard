@@ -7,7 +7,7 @@ public class FireballSpawner : MonoBehaviour
     public float timetospawn;
     public float time;
     //-- what a fireball does to the lizard when it connects
-    public AttackData fireballAttack;
+    public SpellData fireballAttack;
     private readonly List<GameObject> activeFireballs = new();
 
     void Update()

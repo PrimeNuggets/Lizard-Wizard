@@ -52,3 +52,4 @@ MonoBehaviour:
   aimMask:
     serializedVersion: 2
     m_Bits: 73
+  projHitSnd: WaterSplash

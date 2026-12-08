@@ -149,7 +149,10 @@ public class ProjectileCollider : AttackCollider
         //=========================================
         // End of Hit
         //=========================================
-        if (attack.type == AttackData.AttackType.OneHit) hitOver = true;
+        if (attack.type == AttackData.AttackType.OneHit) {
+            hitOver = true;
+            Destroy(projectile.gameObject);
+        }
     }
 
     void OnTriggerEnter(Collider other)
