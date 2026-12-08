@@ -43,6 +43,22 @@ public abstract class EnemyAI : MonoBehaviour
 
             public string animatorBool;
         }
+        [Serializable]
+        public class LootTable
+        {
+            [Serializable]
+            public class Item
+            {
+                public TrinketDefinition trinket;
+                public float weight = 1;
+                [Min(0)] public int min = 1;
+                [Min(0)] public int max = 1;
+                [Tooltip("Omits the item from the loot pool")] public bool disabled = false;
+            }
+            public List<Item> items;
+            [Min(0)] public int rolls = 1;
+            [Min(0)] public int bonusRolls = 0;
+        }
     #endregion
     #region Variables
         //===========================================
@@ -95,6 +111,10 @@ public abstract class EnemyAI : MonoBehaviour
             #endregion
             [SerializeField] public Dictionary<AIStates, Cooldown> actionCooldowns = new Dictionary<AIStates, Cooldown>(); //SerializeField & Public cuz apparently Unity doesn't serialize just public for dictionary fields
             [SerializeField] public Dictionary<AIStates, StateTimer> actionStateTimes = new Dictionary<AIStates, StateTimer>();
+        #endregion
+        //===========================================
+        #region Loot Tables
+            public LootTable[] lootTables;
         #endregion
         //===========================================
             [Header("Misc")]
@@ -288,19 +308,30 @@ public abstract class EnemyAI : MonoBehaviour
             avoidance = GetComponent<ObstacleAvoidance>();
 
             minimapIcon.SetActive(false);
+            foreach (var pool in lootTables)
+            {
+                foreach (var item in pool.items)
+                {
+                    if (item.trinket == null) continue;
+                    item.trinket = Instantiate(item.trinket);
+                    if (item.weight <= 0) item.disabled = true;
+                }
+            }
         #endregion
         //=========================================================
         #region State Data
             OnStateChange();
         #endregion
-
-        //-- shoot hint floater above spiders/scorpions until the player hits one
-        if (!(this is DragonBoss) && !TutorialHints.IsDone(TutorialStep.ShootEnemy))
-        {
-            var player = FindAnyObjectByType<Player>();
-            Sprite spitIcon = player != null ? player.GetSpell(1)?.icon : null;
-            WorldHintFloater.Attach(gameObject, TutorialStep.ShootEnemy, "Shoot", "Player/Spell2", spitIcon, maxRange: 22f, offset: 0.7f);
-        }
+        //=========================================================
+        #region Tutorial
+            //-- shoot hint floater above spiders/scorpions until the player hits one
+            if (!(this is DragonBoss) && !TutorialHints.IsDone(TutorialStep.ShootEnemy))
+            {
+                var player = FindAnyObjectByType<Player>();
+                Sprite spitIcon = player != null ? player.GetSpell(1)?.icon : null;
+                WorldHintFloater.Attach(gameObject, TutorialStep.ShootEnemy, "Shoot", "Player/Spell2", spitIcon, maxRange: 22f, offset: 0.7f);
+            }
+        #endregion
     }
 
     //---------------------------------------------------------
@@ -362,6 +393,7 @@ public abstract class EnemyAI : MonoBehaviour
     }
     protected virtual void OnDefeated()
     {
+        GenerateLoot();
         Destroy(gameObject);
     }
 
@@ -376,32 +408,6 @@ public abstract class EnemyAI : MonoBehaviour
         #region Entity Processing
             Destroy(entityData);
         #endregion
-    }
-    protected virtual void OnDrawGizmosSelected()
-    {
-        if (state == AIStates.Wander && DebugHandler.DevMode()) {
-            //-- Cyan circle is the area it wanders in
-            Gizmos.color = Color.cyan;
-            Vector3 home = Application.isPlaying ? homePosition : transform.position;
-            Gizmos.DrawWireSphere(home, wanderRadius);
-        }
-
-        if (attacks == null || !DebugAttacks()) return;
-        Gizmos.color = Color.gray; //Gray shows all possible attacks
-
-        foreach (var atk in attacks)
-        {
-            if (atk == null || atk.attack == null) continue;
-            float range = atk.attack.range;
-            if (range <= 0f) continue;
-            Gizmos.DrawWireSphere(transform.position, range);
-        }
-
-        if (currentAttack != null && currentAttack.range > 0f)
-        {
-            Gizmos.color = Color.red; //Red shows the selected attack
-            Gizmos.DrawWireSphere(transform.position, currentAttack.range);
-        }
     }
 
     #region AI
@@ -927,10 +933,80 @@ public abstract class EnemyAI : MonoBehaviour
                 && StateTimeTicked();
         }
     #endregion
+    #region Drops
+        void GenerateLoot()
+        {
+            foreach (var pool in lootTables)
+            {
+                for (int i = 0; i < (pool.rolls + pool.bonusRolls); i++)
+                {
+                    float totalChance = 0f;
+                    foreach (var item in pool.items)
+                    {
+                        totalChance += item.weight;
+                    }
+                    if (totalChance <= 0) continue;
+                    
+                    float roll = UnityEngine.Random.Range(0f, Mathf.Max(1f, totalChance));
+                    LootTable.Item selected = null;
+
+                    foreach (var item in pool.items)
+                    {
+                        if (item.disabled) continue;
+
+                        if (roll < item.weight) {
+                            selected = item;
+                            break;
+                        }
+
+                        roll -= item.weight;
+                    }
+                    if (selected != null && selected.trinket != null)
+                    {
+                        int min = selected.min;
+                        int max = Math.Max(min, selected.max);
+                        int quantity = UnityEngine.Random.Range(min, max);
+
+                        for (int count = 0; count < quantity; count++) {
+                            var selectedObj = Instantiate(selected.trinket.prefab, transform.position, transform.rotation);
+
+                            selected.trinket.Initialize(selectedObj);
+                        }
+                    }
+                }
+            }
+        }
+    #endregion
     #region Debug
         bool DebugAttacks()
         {
             return debugAttacks && DebugHandler.DevMode();
+        }
+        protected virtual void OnDrawGizmosSelected()
+        {
+            if (state == AIStates.Wander && DebugHandler.DevMode()) {
+                //-- Cyan circle is the area it wanders in
+                Gizmos.color = Color.cyan;
+                Vector3 home = Application.isPlaying ? homePosition : transform.position;
+                Gizmos.DrawWireSphere(home, wanderRadius);
+            }
+
+            if (attacks == null || !DebugAttacks()) return;
+            Gizmos.color = Color.gray; //Gray shows all possible attacks
+
+            foreach (var atk in attacks)
+            {
+                if (atk == null || atk.attack == null) continue;
+                float range = atk.attack.range;
+                if (range <= 0f) continue;
+                Gizmos.DrawWireSphere(transform.position, range);
+            }
+
+            if (currentAttack != null && currentAttack.range > 0f)
+            {
+                Gizmos.color = Color.red; //Red shows the selected attack
+                Gizmos.DrawWireSphere(transform.position, currentAttack.range);
+            }
         }
     #endregion
 }

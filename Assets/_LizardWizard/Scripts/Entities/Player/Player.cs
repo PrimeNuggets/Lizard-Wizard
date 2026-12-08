@@ -104,7 +104,6 @@ public class Player : MonoBehaviour
     //=========================================
         #region Trinket/Items
         //Ibrahim - Test to get trinkets working somehow
-        public List<TrinketList> trinkets = new List<TrinketList>();
         #endregion
     #endregion
 
@@ -384,7 +383,7 @@ public class Player : MonoBehaviour
 
         #region Trinket/Items
         //Ibrahim - Test to get trinkets working somehow
-        StartCoroutine(CallTrinketUpdate());
+        //StartCoroutine(CallTrinketUpdate());
         #endregion
     }
     void LateUpdate()
@@ -464,6 +463,25 @@ public class Player : MonoBehaviour
             foreach (var spell in spells) Destroy(spell);
             Destroy(entityData);
         #endregion
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        TrinketPickup pickup = other.GetComponentInParent<TrinketPickup>();
+        if (pickup == null) return;
+
+        if (!pickup.collected) trinketInventory.AddToInventory(pickup.trinket);
+
+        pickup.collected = true;
+
+        Debug.Log(
+            $"Inventory object: {trinketInventory.gameObject.name}, " +
+            $"Slots: {trinketInventory.playerTrinkets.Count}, " +
+            $"Trinket: {pickup.trinket.name}, ",
+            trinketInventory
+        );
+
+        Destroy(pickup.gameObject);
     }
     #region Movement Methods
         void OnCrouch()
@@ -604,7 +622,7 @@ public class Player : MonoBehaviour
 
     #region Trinket/Items
     //Ibrahim - Test to get trinkets working somehow
-    IEnumerator CallTrinketUpdate()
+    /*IEnumerator CallTrinketUpdate()
     {
         foreach (TrinketList i in trinkets)
         {
@@ -612,7 +630,7 @@ public class Player : MonoBehaviour
         }
         yield return new WaitForSeconds(5);
         StartCoroutine(CallTrinketUpdate());
-    }
+    }*/
     #endregion
     
 }

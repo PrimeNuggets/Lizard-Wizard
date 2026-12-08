@@ -224,7 +224,7 @@ public class MenuUIScript : MonoBehaviour
         pauseButtons = originalButtons.ToArray();
         for (int i = 0; i < pauseButtons.Length; i++)
         {
-            PositionButton(pauseButtons[i], 135 - 56 * i);
+            PositionButton(pauseButtons[i], 161 - 56 * i);
         }
 
         Button frameRate = CreateButton(template, "Frame Rate", ToggleFrameRate);

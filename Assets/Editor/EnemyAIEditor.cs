@@ -33,6 +33,7 @@ public class EnemyAIEditor : Editor
         //SerializedProperty terrain;
         SerializedProperty mesh;
         SerializedProperty minimapIcon;
+        SerializedProperty lootTables;
 
         bool chaseStateGroup, wanderStateGroup, searchStateGroup, actionsGroup = false;
     #endregion
@@ -66,6 +67,7 @@ public class EnemyAIEditor : Editor
         //terrain = serializedObject.FindProperty("terrain");
         mesh = serializedObject.FindProperty("mesh");
         minimapIcon = serializedObject.FindProperty("minimapIcon");
+        lootTables = serializedObject.FindProperty("lootTables");
     }
     public override void OnInspectorGUI()
     {
@@ -127,6 +129,8 @@ public class EnemyAIEditor : Editor
             EditorGUILayout.PropertyField(wanderRadius);
         }
         EditorGUILayout.EndFoldoutHeaderGroup();
+
+        EditorGUILayout.PropertyField(lootTables);
 
         serializedObject.ApplyModifiedProperties();
         //base.OnInspectorGUI();
