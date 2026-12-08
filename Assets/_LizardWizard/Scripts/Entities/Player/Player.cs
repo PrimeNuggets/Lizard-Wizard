@@ -10,6 +10,7 @@ using static Entity;
 [RequireComponent(typeof(Aspect))]
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(WaterLevelPercentScore))]
+[RequireComponent(typeof(TrinketInventory))]
 [DisallowMultipleComponent]
 public class Player : MonoBehaviour
 {
@@ -89,6 +90,10 @@ public class Player : MonoBehaviour
             [SerializeField] private LayerMask groundLayers;
             [SerializeField] private LandingCheck.Threshold[] checkThresholds;
             [SerializeField] private bool showDebug;
+        #endregion
+        //=========================================
+        #region Trinkets
+            private TrinketInventory trinketInventory;
         #endregion
         //=========================================
         [Header("Misc Data")]
@@ -173,6 +178,7 @@ public class Player : MonoBehaviour
         //adds trinket on start to test
         //WaterRegenTrinket testTrinket = new WaterRegenTrinket();
         //trinkets.Add(new TrinketList(testTrinket, testTrinket.GiveName()));
+        trinketInventory = GetComponent<TrinketInventory>();
         #endregion
     }
     // Update is called once per frame
