@@ -219,5 +219,6 @@ public class NPC : MonoBehaviour
         //Update Saved Count
         Scoring.AddValue("npc.saved", 1);
         Scoring.AddValue(scoreKey ?? $"npc.{gameObject.name.ToLowerInvariant()}.saved", 1);
+        if (AudioManager.instance != null) AudioManager.instance.PlaySFX("CritterRescue");
     }
 }

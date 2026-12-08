@@ -1,21 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class TrinketPickUp : MonoBehaviour
 {
     public Trinket trinketItem;
     public Trinkets trinketDrop;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
         trinketItem = AssignTrinket(trinketDrop);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     private void OnTriggerEnter(Collider other)
@@ -38,6 +30,7 @@ public class TrinketPickUp : MonoBehaviour
             }
         }
         player.trinkets.Add(new TrinketList(trinketItem, trinketItem.GiveName()));
+        if (AudioManager.instance != null) AudioManager.instance.PlaySFX("TrinketPickup");
     }
 
     public Trinket AssignTrinket(Trinkets trinketToAssign)
