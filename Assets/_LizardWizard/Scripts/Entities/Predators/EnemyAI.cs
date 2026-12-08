@@ -43,6 +43,21 @@ public abstract class EnemyAI : MonoBehaviour
 
             public string animatorBool;
         }
+        [Serializable]
+        public class LootTable
+        {
+            [Serializable]
+            public class Item
+            {
+                public TrinketDefinition trinket;
+                public float weight = 1;
+                [Min(0)] public int min = 1;
+                [Min(0)] public int max = 1;
+                [Tooltip("Omits the item from the loot pool")] public bool disabled = false;
+            }
+            public List<Item> items;
+            public int rolls;
+        }
     #endregion
     #region Variables
         //===========================================
@@ -95,6 +110,10 @@ public abstract class EnemyAI : MonoBehaviour
             #endregion
             [SerializeField] public Dictionary<AIStates, Cooldown> actionCooldowns = new Dictionary<AIStates, Cooldown>(); //SerializeField & Public cuz apparently Unity doesn't serialize just public for dictionary fields
             [SerializeField] public Dictionary<AIStates, StateTimer> actionStateTimes = new Dictionary<AIStates, StateTimer>();
+        #endregion
+        //===========================================
+        #region Loot Tables
+
         #endregion
         //===========================================
             [Header("Misc")]

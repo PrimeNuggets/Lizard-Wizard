@@ -50,17 +50,16 @@ public class TestPlayer : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        PickupTest pickup = other.GetComponentInParent<PickupTest>();
+        TrinketPickup pickup = other.GetComponentInParent<TrinketPickup>();
 
         pickup.collected = true;
 
-        inventory.AddToInventory(pickup.trinket, pickup.amount);
+        inventory.AddToInventory(pickup.trinket);
 
         Debug.Log(
             $"Inventory object: {inventory.gameObject.name}, " +
             $"Slots: {inventory.playerTrinkets.Count}, " +
-            $"Trinket: {pickup.trinket.name}, " +
-            $"Amount: {pickup.amount}",
+            $"Trinket: {pickup.trinket.name}, ",
             inventory
         );
 

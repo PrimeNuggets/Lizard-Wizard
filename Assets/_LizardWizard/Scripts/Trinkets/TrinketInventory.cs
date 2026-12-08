@@ -8,19 +8,19 @@ public class TrinketInventory : MonoBehaviour
     public List<InventorySlot> playerTrinkets = new List<InventorySlot>();
     public UnityEvent onInventoryChanged = new UnityEvent();
 
-    public void AddToInventory(TrinketDefinition _trinket, int _amount)
+    public void AddToInventory(TrinketDefinition _trinket)
     {
         for (int i = 0; i < playerTrinkets.Count; i++)
         {
             if (playerTrinkets[i].Trinket == _trinket)
             {
-                playerTrinkets[i].AddAmount(_amount);
+                playerTrinkets[i].AddAmount(1);
                 onInventoryChanged.Invoke();
                 return;
             }
         }
 
-        playerTrinkets.Add(new InventorySlot(_trinket, _amount));
+        playerTrinkets.Add(new InventorySlot(_trinket));
         onInventoryChanged.Invoke();
     }
 }
@@ -30,7 +30,7 @@ public class InventorySlot
 {
     public TrinketDefinition Trinket;
     public int amount;
-    public InventorySlot(TrinketDefinition _trinket, int _amount)
+    public InventorySlot(TrinketDefinition _trinket, int _amount = 1)
     {
         Trinket = _trinket;
         amount = _amount;

@@ -12,8 +12,15 @@ public class TrinketDefinition : ScriptableObject
     }
 
     public Sprite trinketIcon;
+    public GameObject prefab;
     [LabelOverride("Internal Name")] public string internalName;
     [LabelOverride("Trinket Name")] public string trinketID;
     [LabelOverride("Trinket Type")] public TrinketType trinketType;
     [TextArea] public string abilityText;
+
+    public void Initialize()
+    {
+        SpriteRenderer renderer = prefab.GetComponent<SpriteRenderer>();
+        renderer.sprite = trinketIcon;
+    }
 }
