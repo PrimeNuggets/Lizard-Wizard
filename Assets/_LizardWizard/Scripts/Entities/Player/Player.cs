@@ -95,6 +95,7 @@ public class Player : MonoBehaviour
         [SerializeField] private Transform mesh;
         [NonSerialized] public WaterLevelPercentScore waterLevel;
         [NonSerialized] public AttackData currentAttack;
+        private bool hadZeroHealth;
     //=========================================
         #region Trinket/Items
         //Ibrahim - Test to get trinkets working somehow
@@ -241,6 +242,11 @@ public class Player : MonoBehaviour
         //=========================================================
         #region Entity Processing
             entityData?.BeginTick();
+            bool hasZeroHealth = entityData.health.GetCurrent() <= 0f;
+            if (hasZeroHealth && !hadZeroHealth && AudioManager.instance != null)
+                AudioManager.instance.PlaySFX("PlayerDeath");
+            hadZeroHealth = hasZeroHealth;
+
             trickBoostAppliedThisTick = false;
             bool jumpPressed = jumpRequested;
             jumpRequested = false;
@@ -531,7 +537,7 @@ public class Player : MonoBehaviour
         void OnSpell(int slot)
         {
             if (slot >= spells.Length) return;
-            if (slot == 1 && spells[slot].CanActivate()) TutorialHints.Complete(TutorialStep.SteamDash);
+            if (slot == 0 && spells[slot].CanActivate()) TutorialHints.Complete(TutorialStep.SteamDash);
             currentAttack = spells[slot];
             spells[slot].CastSpellDown();
         }

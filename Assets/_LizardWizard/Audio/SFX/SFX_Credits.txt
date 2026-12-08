@@ -1,0 +1,23 @@
+Sound effects in this folder
+
+Mixkit, free under the Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree)
+https://mixkit.co/free-sound-effects/
+
+- Player death: Player losing or failing (2042)
+- Fruit pickup: Game ball tap (2073)
+- Trinket pickup, placeholder for now: Video game treasure (2066)
+- Dragon arena gate opening: Medieval show fanfare announcement (226)
+- Player hit: Small hit in a game (2072)
+- Critter rescue: Bonus earned in video game (2058)
+- Player hurt cry: Creature cry of hurt (2208)
+- Water recharge at an oasis: Player boost recharging (2040)
+- Dragon defeated: Game level completed (2059)
+
+Pixabay, free under the Pixabay Content License (https://pixabay.com/service/license-summary/)
+
+- Water shot: Water Drip by spanrucker
+  https://pixabay.com/sound-effects/film-special-effects-water-drip-45622/
+- Water hitting things: Water Splash by Universfield
+  https://pixabay.com/sound-effects/film-special-effects-water-splash-229315/
+- Lizard sound: Iguana by SondangSirait419
+  https://pixabay.com/sound-effects/nature-iguana-220061/

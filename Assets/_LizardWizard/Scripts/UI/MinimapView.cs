@@ -8,6 +8,7 @@ public class MinimapView : MonoBehaviour
     [SerializeField] private PlayerInput playerInput;
     [SerializeField] private Camera mapCamera;
     [SerializeField, Min(1f)] private float expandedDiameter = 300f;
+    [SerializeField, Min(0f)] private float expandedMargin = 24f; //-- gap between the big map and the left edge
     [SerializeField, Min(1f)] private float zoomOut = 2f; //-- 2 = see twice as far when expanded
     [SerializeField, Min(0.01f)] private float transitionTime = 0.2f;
 
@@ -55,7 +56,8 @@ public class MinimapView : MonoBehaviour
         circle.anchorMax = circle.anchorMin;
         circle.pivot = Vector2.Lerp(smallPivot, leftMiddle, blend);
         circle.sizeDelta = Vector2.Lerp(smallSize, Vector2.one * diameter, blend);
-        circle.anchoredPosition = Vector2.Lerp(smallPosition, new Vector2(smallPosition.x, 0f), blend);
+        //-- don't reuse the small map's offset here, it's from the other corner and shoves the big map off screen
+        circle.anchoredPosition = Vector2.Lerp(smallPosition, new Vector2(expandedMargin, 0f), blend);
         mapCamera.orthographicSize = Mathf.Lerp(smallCameraSize, smallCameraSize * zoomOut, blend);
     }
 

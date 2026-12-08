@@ -36,7 +36,7 @@ public class VisionSensor : MonoBehaviour
     void Awake()
     {
         if (enemyAI == null) enemyAI = GetComponent<EnemyAI>();
-        if (player == null) player = FindAnyObjectByType<Player>().transform; //Subject to change for multiplayer compat
+        if (player == null) player = FindAnyObjectByType<Player>()?.transform; //Subject to change for multiplayer compat
     }
 
     void Update()
@@ -98,7 +98,9 @@ public class VisionSensor : MonoBehaviour
         RaycastHit[] hits = Physics.RaycastAll(
             visionOrigin.position,
             direction.normalized,
-            CurrentViewDistance);
+            CurrentViewDistance,
+            Physics.DefaultRaycastLayers,
+            enemyAI is DragonBoss ? QueryTriggerInteraction.Ignore : QueryTriggerInteraction.UseGlobal);
 
         Collider closestCollider = null;
         float closestDistance = float.MaxValue;

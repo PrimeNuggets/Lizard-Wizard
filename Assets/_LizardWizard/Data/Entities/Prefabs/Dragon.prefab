@@ -1366,6 +1366,7 @@ MonoBehaviour:
   mesh: {fileID: 5722979553404678108}
   minimapIcon: {fileID: 4318471364748095800}
   recoilTime: 1.5
+  tearMaterial: {fileID: 2100000, guid: 186e026e78bd5994d84f5dd9b8f3ab2d, type: 2}
   turnSpeed: 45
 --- !u!114 &4919420709613614690
 MonoBehaviour:

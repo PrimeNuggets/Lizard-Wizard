@@ -6,19 +6,27 @@ using UnityEngine.UI;
 //-- https://docs.unity3d.com/ScriptReference/RuntimeInitializeOnLoadMethodAttribute.html
 public class BootSplash : MonoBehaviour
 {
-    private const float HoldTime = 1.4f;
-    private const float FadeTime = 0.45f;
+    private const float FadeInTime = 0.8f;
+    private const float FadeOutTime = 1.1f;
+    private const float RevealTime = 0.35f;
+    private const float MinimumLogoTime = 3.1f;
 
     private CanvasGroup group;
+    private CanvasGroup logoGroup;
     private RectTransform logoRect;
+    private AudioSource music;
+    private float logoTime = MinimumLogoTime;
     private float elapsed;
     private int warmupFrames;
+
+    public static bool HasBootMusic { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Spawn()
     {
         var go = new GameObject("BootSplash");
         DontDestroyOnLoad(go);
+        HasBootMusic = false;
         go.AddComponent<BootSplash>();
     }
 
@@ -45,12 +53,31 @@ public class BootSplash : MonoBehaviour
         bgRect.offsetMin = bgRect.offsetMax = Vector2.zero;
         bg.GetComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 1f);
 
+        var content = new GameObject("Logo and Title", typeof(RectTransform), typeof(CanvasGroup));
+        var contentRect = (RectTransform)content.transform;
+        contentRect.SetParent(transform, false);
+        contentRect.anchorMin = Vector2.zero;
+        contentRect.anchorMax = Vector2.one;
+        contentRect.offsetMin = contentRect.offsetMax = Vector2.zero;
+        logoGroup = content.GetComponent<CanvasGroup>();
+        logoGroup.alpha = 0f;
+
+        AudioClip bootClip = Resources.Load<AudioClip>("BootMusic");
+        if (bootClip != null)
+        {
+            music = gameObject.AddComponent<AudioSource>();
+            music.playOnAwake = false;
+            music.clip = bootClip;
+            logoTime = Mathf.Max(MinimumLogoTime, bootClip.length);
+            HasBootMusic = true;
+        }
+
         //-- centered logo
         Texture2D logoTex = Resources.Load<Texture2D>("LizardWizard_Icon");
         if (logoTex != null)
         {
             var logoGo = new GameObject("Logo", typeof(RectTransform), typeof(RawImage));
-            logoGo.transform.SetParent(transform, false);
+            logoGo.transform.SetParent(contentRect, false);
             var img = logoGo.GetComponent<RawImage>();
             img.texture = logoTex;
             logoRect = (RectTransform)logoGo.transform;
@@ -60,7 +87,7 @@ public class BootSplash : MonoBehaviour
 
         //-- title under the logo
         var titleGo = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
-        titleGo.transform.SetParent(transform, false);
+        titleGo.transform.SetParent(contentRect, false);
         var title = titleGo.GetComponent<TextMeshProUGUI>();
         title.text = "LIZARD WIZARD";
         title.fontSize = 48f;
@@ -79,6 +106,7 @@ public class BootSplash : MonoBehaviour
         //-- skip the first couple heavy startup frames so terrain gen doesnt eat the hold time
         if (warmupFrames < 3) { warmupFrames++; return; }
 
+        if (elapsed == 0f && music != null) music.Play();
         elapsed += Time.unscaledDeltaTime;
 
         if (logoRect != null)
@@ -87,11 +115,16 @@ public class BootSplash : MonoBehaviour
             logoRect.localScale = Vector3.one * s;
         }
 
-        if (elapsed < HoldTime) return;
+        float fadeIn = Mathf.SmoothStep(0f, 1f, elapsed / FadeInTime);
+        float fadeOut = Mathf.SmoothStep(0f, 1f, (logoTime - elapsed) / FadeOutTime);
+        logoGroup.alpha = fadeIn * fadeOut;
 
-        float t = (elapsed - HoldTime) / FadeTime;
+        if (elapsed < logoTime) return;
+        float t = (elapsed - logoTime) / RevealTime;
         group.alpha = 1f - Mathf.Clamp01(t);
         group.blocksRaycasts = t < 0.25f;
         if (t >= 1f) Destroy(gameObject);
     }
+
+    private void OnDestroy() => HasBootMusic = false;
 }

@@ -62,6 +62,24 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 8d36e0655d85c854aa19844c773956c5, type: 3}
   - name: Lizard
     clip: {fileID: 8300000, guid: ec7ece5d91b6670413bdf7b89103dbfb, type: 3}
+  - name: PlayerDeath
+    clip: {fileID: 8300000, guid: 04c0b79e485d4b72b0203ffeda519038, type: 3}
+  - name: FruitPickup
+    clip: {fileID: 8300000, guid: 2e47b18230c640bcac3e06c100fdb866, type: 3}
+  - name: TrinketPickup
+    clip: {fileID: 8300000, guid: a7160604db914b1c8dc741d903a7d5fb, type: 3}
+  - name: DragonGateUnlock
+    clip: {fileID: 8300000, guid: 028bc7c724a3467a975da6704d59e0ce, type: 3}
+  - name: PlayerHit
+    clip: {fileID: 8300000, guid: d017f35719014879ace4b7a4979d6663, type: 3}
+  - name: CritterRescue
+    clip: {fileID: 8300000, guid: 8339b07b2e53429ca6b8f9d0cb391bd5, type: 3}
+  - name: PlayerHurtCry
+    clip: {fileID: 8300000, guid: 0482948cbf024324ada7e3e29d8922aa, type: 3}
+  - name: WaterRecharge
+    clip: {fileID: 8300000, guid: 80ad5626d61941c19168cf96398787e6, type: 3}
+  - name: DragonDefeated
+    clip: {fileID: 8300000, guid: d844a27d8b49430a8d903a16cc9109fc, type: 3}
   musicVolume: 0.5
   sfxVolume: 1
   startMusic: Explore

@@ -131,7 +131,7 @@ GameObject:
   - component: {fileID: 31303743}
   - component: {fileID: 31303742}
   - component: {fileID: 31303741}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1514,7 +1514,7 @@ GameObject:
   - component: {fileID: 435516974}
   - component: {fileID: 435516973}
   - component: {fileID: 435516972}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Floor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1627,7 +1627,7 @@ GameObject:
   - component: {fileID: 462643638}
   - component: {fileID: 462643637}
   - component: {fileID: 462643636}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2170,7 +2170,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1207e827930ade64083ea3926a8beb6e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DragonWeakSpotTester
+  m_EditorClassIdentifier: Assembly-CSharp::DragonEncounter
   dragon: {fileID: 1328332298}
   flight: {fileID: 1328332301}
   fireballs: {fileID: 1328332299}
@@ -2758,7 +2758,7 @@ GameObject:
   - component: {fileID: 827393800}
   - component: {fileID: 827393799}
   - component: {fileID: 827393798}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3855,7 +3855,7 @@ GameObject:
   - component: {fileID: 1049050016}
   - component: {fileID: 1049050015}
   - component: {fileID: 1049050014}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5584,7 +5584,7 @@ GameObject:
   - component: {fileID: 1575269355}
   - component: {fileID: 1575269354}
   - component: {fileID: 1575269353}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5865,7 +5865,7 @@ GameObject:
   - component: {fileID: 1666389255}
   - component: {fileID: 1666389254}
   - component: {fileID: 1666389253}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6129,7 +6129,7 @@ GameObject:
   - component: {fileID: 1707328861}
   - component: {fileID: 1707328860}
   - component: {fileID: 1707328859}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6623,7 +6623,7 @@ GameObject:
   - component: {fileID: 1882010394}
   - component: {fileID: 1882010393}
   - component: {fileID: 1882010392}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6986,7 +6986,7 @@ GameObject:
   - component: {fileID: 1940696656}
   - component: {fileID: 1940696655}
   - component: {fileID: 1940696654}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Cap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
