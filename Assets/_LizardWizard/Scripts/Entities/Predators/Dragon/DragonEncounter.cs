@@ -23,6 +23,9 @@ public class DragonEncounter : MonoBehaviour
     [SerializeField, Tooltip("Height above the arena floor. Match the waypoints")] private float flyHeight = 13f;
     [SerializeField, Tooltip("Climb and descent speed")] private float climbSpeed = 4f;
     [SerializeField, Tooltip("Seconds it follows the path before landing")] private float flightTime = 24f;
+    [SerializeField, Min(0.5f), Tooltip("Seconds between tears it drops while flying. There's no other water up there")] private float tearInterval = 5f;
+    [SerializeField, Min(0f), Tooltip("Closest a tear lands to the lizard, so it doesn't fall right on top of it")] private float tearMinDistance = 3f;
+    [SerializeField, Min(0f), Tooltip("Farthest a tear lands from the lizard")] private float tearMaxDistance = 7f;
 
     [Header("Landing")]
     [SerializeField, Tooltip("Parent of the landing pillars")] private Transform pillars;
@@ -31,6 +34,7 @@ public class DragonEncounter : MonoBehaviour
 
     private Phase phase;
     private float timer;
+    private float tearTimer;
     private int charges;
     private float floorY;
     private float landY;
@@ -116,11 +120,18 @@ public class DragonEncounter : MonoBehaviour
                 {
                     phase = Phase.Flying;
                     timer = 0f;
+                    tearTimer = 0f;
                     flight.TakeFlight();
                     if (fireballs != null) fireballs.enabled = true;
                 }
                 break;
             case Phase.Flying:
+                tearTimer += Time.deltaTime;
+                if (tearTimer >= tearInterval)
+                {
+                    tearTimer = 0f;
+                    DropTearNearLizard();
+                }
                 if (timer >= flightTime) Land();
                 break;
             case Phase.ToPillar:
@@ -287,6 +298,29 @@ public class DragonEncounter : MonoBehaviour
         timer = 0f;
         dragon.SetWingsActive(false);
         dragon.enabled = true;
+        //-- one more for making it through the flight
+        DropTearNearLizard();
+    }
+
+    //-- somewhere a few steps from the lizard, kept inside the arena
+    void DropTearNearLizard()
+    {
+        if (dragon.Target == null) return;
+
+        Vector2 dir = Random.insideUnitCircle.normalized;
+        if (dir == Vector2.zero) dir = Vector2.right;
+        float distance = Random.Range(tearMinDistance, Mathf.Max(tearMinDistance, tearMaxDistance));
+        Vector3 spot = dragon.Target.transform.position + new Vector3(dir.x, 0f, dir.y) * distance;
+        if (aggroZone != null)
+        {
+            //-- the zone is a box but the walls are round, so keep it in a circle a bit inside the walls
+            Vector3 local = aggroZone.transform.InverseTransformPoint(spot) - aggroZone.center;
+            Vector2 flat = new Vector2(local.x, local.z);
+            float radius = Mathf.Max(1f, Mathf.Min(aggroZone.size.x, aggroZone.size.z) * 0.5f - 4f);
+            flat = Vector2.ClampMagnitude(flat, radius);
+            spot = aggroZone.transform.TransformPoint(aggroZone.center + new Vector3(flat.x, local.y, flat.y));
+        }
+        dragon.DropTear(spot);
     }
 
     //-- a stomp cancels the charge, so it counts toward taking off. hitting the wings mid-flight doesn't change anything here

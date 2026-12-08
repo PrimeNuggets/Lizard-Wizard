@@ -108,6 +108,8 @@ public class ProjectileCollider : AttackCollider
         //-- super armor still takes damage, it just doesn't get knocked around (bosses)
         if (!attack.flags.Contains("no_flinch") && !otherData.superArmor) {
             Transform attacker = entityData.visualRoot != null ? entityData.visualRoot : entity.transform;
+            //-- push the way the shot was flying, not the way the shooter faces (the dragon's fireballs come in from all sides)
+            if (projectile != null) attacker = projectile.transform;
 
             Vector3 forward = Vector3.ProjectOnPlane(attacker.forward, Vector3.up).normalized;
             if (!VerifyVector(forward)) forward = Vector3.forward;

@@ -18,12 +18,12 @@ MonoBehaviour:
   anim: {fileID: 0}
   cooldown: 0
   facingOffset: 0
-  power: 4
-  knockback: {x: 0, y: 3, z: 4}
+  power: 10
+  knockback: {x: 0, y: 4, z: 7}
   range: 0
-  hitTime: 4
-  pauseTime: 0
-  recoverTime: 0.6
+  hitTime: 0
+  pauseTime: 6
+  recoverTime: 12
   drainWater: 0
   palFX:
   - color: {r: 1, g: 1, b: 1, a: 0}
