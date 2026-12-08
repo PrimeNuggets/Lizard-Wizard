@@ -17,7 +17,7 @@ public class TutorialHintHUD : MonoBehaviour
     private float playTime, cooldown, finishFlash, fade;
     private bool showSlopeTip;
 
-    private InputAction crouchAction, jumpAction, spell2Action, mapAction;
+    private InputAction crouchAction, jumpAction, steamDashAction, mapAction;
 
     private static readonly Color DefaultBg = new Color(0.08f, 0.09f, 0.12f, 0.82f);
     private static readonly Color DoneBg = new Color(0.16f, 0.55f, 0.3f, 0.9f);
@@ -36,7 +36,7 @@ public class TutorialHintHUD : MonoBehaviour
         {
             crouchAction = playerInput.actions.FindAction("Player/Crouch");
             jumpAction = playerInput.actions.FindAction("Player/Jump");
-            spell2Action = playerInput.actions.FindAction("Player/Spell2");
+            steamDashAction = playerInput.actions.FindAction("Player/Spell1");
             mapAction = playerInput.actions.FindAction("Player/Map");
         }
 
@@ -130,7 +130,7 @@ public class TutorialHintHUD : MonoBehaviour
             ? $"Hold {Key(jumpAction, "Space")} to flip!"
             : $"{Key(jumpAction, "Space")} Jump, hold to flip",
         TutorialStep.TrickBoost => "Match the slope on landing!",
-        TutorialStep.SteamDash => $"{Key(spell2Action, "RMB")} Steam Dash",
+        TutorialStep.SteamDash => $"{Key(steamDashAction, "LMB")} Steam Dash",
         TutorialStep.ExpandMap => $"Hold {Key(mapAction, "Tab")} for big map",
         TutorialStep.OasisRefill => "Low water! Refill at an Oasis",
         _ => ""

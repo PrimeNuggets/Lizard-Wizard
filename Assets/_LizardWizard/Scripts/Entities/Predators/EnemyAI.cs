@@ -131,8 +131,13 @@ public abstract class EnemyAI : MonoBehaviour
         public string LastSense { get; private set; }
         public float LastDetectionTime { get; private set; }
         public bool IsAggro { get; private set; }
+        protected virtual bool UsesGroundAI => true;
         private bool aggroPending;
+        private bool deathCredited;
         private readonly Dictionary<AttackData, float> attackReadyTimes = new();
+        private WorldHintFloater reactionFloater;
+        private float lastSeenTime = float.NegativeInfinity;
+        private float lastHeardTime = float.NegativeInfinity;
     #endregion
     #region Internals
         //-- SearchState uses these without changing the Inspector fields
@@ -293,8 +298,8 @@ public abstract class EnemyAI : MonoBehaviour
         if (!(this is DragonBoss) && !TutorialHints.IsDone(TutorialStep.ShootEnemy))
         {
             var player = FindAnyObjectByType<Player>();
-            Sprite spitIcon = player != null ? player.GetSpell(0)?.icon : null;
-            WorldHintFloater.Attach(gameObject, TutorialStep.ShootEnemy, "Shoot", "Player/Spell1", spitIcon, maxRange: 22f, offset: 0.7f);
+            Sprite spitIcon = player != null ? player.GetSpell(1)?.icon : null;
+            WorldHintFloater.Attach(gameObject, TutorialStep.ShootEnemy, "Shoot", "Player/Spell2", spitIcon, maxRange: 22f, offset: 0.7f);
         }
     }
 
@@ -310,11 +315,16 @@ public abstract class EnemyAI : MonoBehaviour
             }
             if (entityData.health.GetCurrent() <= 0f)
             {
-                Destroy(gameObject);
+                OnDefeated();
                 return;
             }
 
             if (entityData.IsHurt)
+            {
+                entityData.ApplyMove(Vector2.zero, false);
+                return;
+            }
+            if (!UsesGroundAI)
             {
                 entityData.ApplyMove(Vector2.zero, false);
                 return;
@@ -350,6 +360,11 @@ public abstract class EnemyAI : MonoBehaviour
             entityData?.AfterTick();
         #endregion
     }
+    protected virtual void OnDefeated()
+    {
+        Destroy(gameObject);
+    }
+
     void OnDisable()
     {
         #region Entity Processing
@@ -486,6 +501,13 @@ public abstract class EnemyAI : MonoBehaviour
 
             states.TryGetValue(state, out currentState);
             currentState?.Enter();
+
+            if ((state == AIStates.Search || state == AIStates.Wander) &&
+                Time.time - lastSeenTime > trackingTime)
+            {
+                lastSeenTime = float.NegativeInfinity;
+                ShowReaction(false);
+            }
         }
         //---------------------------------------------------------
         protected void SearchAt(Vector3 position)
@@ -635,6 +657,20 @@ public abstract class EnemyAI : MonoBehaviour
             if (aspect == null || aspect.aspectName != Aspect.aspect.Player)
                 return;
 
+            if (sense == "Vision")
+            {
+                if (Time.time - lastSeenTime > loseTargetTime)
+                    ShowReaction(true);
+                lastSeenTime = Time.time;
+            }
+            else if (sense == "Hearing")
+            {
+                if (Time.time - lastSeenTime > loseTargetTime &&
+                    Time.time - lastHeardTime > loseTargetTime)
+                    ShowReaction(false);
+                lastHeardTime = Time.time;
+            }
+
             //-- Remember where the player was detected
             if (aspect != Target)
                 targetController = aspect.GetComponentInParent<CharacterController>();
@@ -668,6 +704,17 @@ public abstract class EnemyAI : MonoBehaviour
             OnPlayerDetected();
         }
         protected abstract void OnPlayerDetected();
+
+        private void ShowReaction(bool detected)
+        {
+            if (reactionFloater == null)
+                reactionFloater = WorldHintFloater.AttachReaction(gameObject);
+
+            if (detected)
+                reactionFloater.PlayReaction("!", new Color32(255, 86, 86, 255));
+            else
+                reactionFloater.PlayReaction("?", new Color32(255, 224, 102, 255));
+        }
         //---------------------------------------------------------
         protected void UpdateDecision()
         {
@@ -819,7 +866,16 @@ public abstract class EnemyAI : MonoBehaviour
         //---------------------------------------------------------
         public void RecieveAggro(Aspect attacker)
         {
-            if (attacker == null || attacker.aspectName != Aspect.aspect.Player || entityData.health.GetCurrent() <= 0f) return;
+            if (attacker == null || attacker.aspectName != Aspect.aspect.Player) return;
+            if (entityData.health.GetCurrent() <= 0f)
+            {
+                if (!deathCredited && this is SpiderAI)
+                {
+                    deathCredited = true;
+                    Scoring.AddValue("spider.killed", 1);
+                }
+                return;
+            }
             IsAggro = true;
             aggroPending = true;
 
@@ -836,6 +892,27 @@ public abstract class EnemyAI : MonoBehaviour
             IsAggro = false;
             aggroPending = false;
             minimapIcon.SetActive(false);
+        }
+
+        protected void ResetEncounterAI()
+        {
+            currentState?.Exit();
+            ClearAggro();
+            Target = null;
+            targetController = null;
+            LastSense = null;
+            LastDetectionTime = float.NegativeInfinity;
+            lastSeenTime = lastHeardTime = float.NegativeInfinity;
+            LastKnownPosition = transform.position;
+            lastKnownHeading = Vector3.zero;
+            hasDest = false;
+            currentAttack = null;
+            currentAttackEntry = null;
+            prevAttack = null;
+            attackReadyTimes.Clear();
+            foreach (Cooldown cooldown in actionCooldowns.Values) cooldown.timer = 0f;
+            state = prevState = AIStates.Idle;
+            OnStateChange();
         }
         //---------------------------------------------------------
         public bool CanChangeState(char moveType = 'I', bool grounded = true)
