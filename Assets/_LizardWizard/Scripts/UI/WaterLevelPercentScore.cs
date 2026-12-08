@@ -282,14 +282,15 @@ public class WaterLevelPercentScore : MonoBehaviour
         HeartFrailIcon.gameObject.SetActive(true);
         //IsInvulnerable = true;
         //StartCoroutine(HeartIconDisplayTimer(12f));
-        IsHeartShieldBroken = entityData.health.GetCurrent() <= 0f;
+        //IsHeartShieldBroken = entityData.health.GetCurrent() <= 0f;
+        IsHeartShieldBroken = true;
     }
 
     public void DisplayGraphic(float time)
     {
         if (Water() > WaterNearEmptyValue) DisplayShield();
         if (Water() <= 0 && !IsHeartShieldBroken) DisplayHealth();
-        if (Water() <= 0 && IsHeartShieldBroken) DisplayEmptyHealth();
+        if (Water() <= 0 && entityData.health.GetCurrent() <= 0f) DisplayEmptyHealth();
         DisplayDamagedHealth();
         StartCoroutine(HeartIconDisplayTimer(time / 60f));
     }
