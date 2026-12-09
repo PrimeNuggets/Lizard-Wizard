@@ -71,6 +71,8 @@ public class TerrainPropDrawer : PropertyDrawer
             yield return nameof(TerrainGenerator.Props.minDist);
             yield return nameof(TerrainGenerator.Props.radius);
             yield return nameof(TerrainGenerator.Props.maxCount);
+            yield return nameof(TerrainGenerator.Props.buryDepth);
+            yield return nameof(TerrainGenerator.Props.flatRadius);
         }
     }
 }

@@ -23,6 +23,9 @@ public class QuestRunner : MonoBehaviour
     private readonly Queue<Quests> achievementQueue = new Queue<Quests>();
     private readonly HashSet<Quests> trackedAchievements = new HashSet<Quests>();
     private bool achievementComplete;
+    private InputAction questAction; //-- R or d-pad down shows/hides the quest box
+    private const string EarnedNamesKey = "achievements.earned"; //-- earned achievement names, listed in Settings
+    public static string EarnedAchievementNames => PlayerPrefs.GetString(EarnedNamesKey);
 
     [Header("Achievement Animation")]
     [SerializeField, Min(0.01f)] private float spinDuration = 0.4f;
@@ -50,6 +53,9 @@ public class QuestRunner : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        var input = FindAnyObjectByType<PlayerInput>();
+        if (input != null) questAction = input.actions.FindAction("Player/Quests");
+
         if (achievementTrack != null && achievementDone != null)
         {
             StartQuest(achievementTrack);
@@ -58,7 +64,9 @@ public class QuestRunner : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame && questText != null)
+        //-- not while paused, d-pad down also moves through the pause menu
+        //-- https://discussions.unity.com/t/hide-show-my-gui-inventory-with-input/945894
+        if (Time.timeScale > 0f && questAction?.WasPressedThisFrame() == true && questText != null)
         {
             bool showQuest = !questText.enabled;
 
@@ -181,7 +189,8 @@ public class QuestRunner : MonoBehaviour
 
     public void TrackAchievement(Quests achievement, Action<Quests> onCompleted)
     {
-        if (!trackedAchievements.Add(achievement))
+        //-- skip achievements already earned in an earlier run
+        if (PlayerPrefs.HasKey($"achievement.{achievement.questId}") || !trackedAchievements.Add(achievement))
         {
             return;
         }
@@ -215,8 +224,14 @@ public class QuestRunner : MonoBehaviour
             }
         }
 
+        //-- save it so it stays earned and shows up in Settings
+        //-- https://discussions.unity.com/t/how-to-save-achievments-in-game/27321
+        string earned = EarnedAchievementNames;
+        PlayerPrefs.SetString(EarnedNamesKey, string.IsNullOrEmpty(earned) ? achievement.questName : $"{earned}\n{achievement.questName}");
+        PlayerPrefs.SetInt($"achievement.{achievement.questId}", 1);
+        PlayerPrefs.Save();
         onCompleted?.Invoke(achievement);
-        QueueAchievement(achievement);
+        if (achievementDone != null && achievementText != null) QueueAchievement(achievement);
     }
 
     private void QueueAchievement(Quests achievement)

@@ -48,6 +48,7 @@ public class Player : MonoBehaviour
             private InputAction jumpAction;
             private bool jumpRequested; //-- set in Update, used in FixedUpdate so presses don't get missed
             private InputAction crouchAction;
+            private InputAction interactAction;
             private float pitch;
             //-- trick boost: land a full flip = short speed burst that fades out
             private const float TrickBoostDuration = 0.45f;
@@ -125,6 +126,7 @@ public class Player : MonoBehaviour
             lookAction = input.actions.FindAction("Player/Look", true);
             jumpAction = input.actions.FindAction("Player/Jump", true);
             crouchAction = input.actions.FindAction("Player/Crouch", true);
+            interactAction = input.actions.FindAction("Player/Interact");
             spell1Action = input.actions.FindAction("Player/Spell1", true);
             spell2Action = input.actions.FindAction("Player/Spell2", true);
             spell3Action = input.actions.FindAction("Player/Spell3", true);
@@ -154,6 +156,7 @@ public class Player : MonoBehaviour
             if (tutorialQuest != null) {
                 StartQuest(tutorialQuest);
             }
+            LoreSite.RestoreProgress(); //-- load saved inscriptions before the lore achievements start
             foreach (var toast in achievements)
             {
                 StartAchievement(toast);
@@ -184,6 +187,11 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        //-- F or the pad button reads the nearest inscription
+        //-- https://discussions.unity.com/t/interaction-system-856107/856107
+        if (Time.timeScale > 0f && interactAction?.WasPressedThisFrame() == true)
+            LoreSite.ReadNearest(transform.position);
+
         //-- one jump per press, holding doesn't re-jump on landing (holding in the air still flips)
         if (Time.timeScale > 0f && jumpAction.WasPressedThisFrame())
         {
@@ -474,11 +482,11 @@ public class Player : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         TrinketPickup pickup = other.GetComponentInParent<TrinketPickup>();
-        if (pickup == null) return;
-
-        if (!pickup.collected) trinketInventory.AddToInventory(pickup.trinket);
+        if (pickup == null || pickup.collected) return; //-- stops a second collider picking it up twice
 
         pickup.collected = true;
+        trinketInventory.AddToInventory(pickup.trinket);
+        if (AudioManager.instance != null) AudioManager.instance.PlaySFX("TrinketPickup");
 
         Debug.Log(
             $"Inventory object: {trinketInventory.gameObject.name}, " +
@@ -629,8 +637,6 @@ public class Player : MonoBehaviour
 
             Scoring.AddValue($"achievement.{quest.questId}.completed", 1); //tracks which achievements have been completed
             Scoring.AddValue($"achievements_completed", 1); //tracks how many achievements have been completed
-
-            achievements.Remove(quest);
         }
     #endregion
 

@@ -26,6 +26,8 @@ public class TerrainGenerator : MonoBehaviour
         [Tooltip("Minimum distance from other prop")] public float minDist = 50f;
         public float radius = 500f;
         public int maxCount = 1000;
+        [Min(0), Tooltip("How far the landmark sinks into the sand, in meters.")] public float buryDepth;
+        [Min(0), Tooltip("Radius of level ground under a landmark, in terrain units.")] public int flatRadius;
     }
     private int width = 1024;
     private int height = 1024;
@@ -227,8 +229,9 @@ public class TerrainGenerator : MonoBehaviour
                 else
                 {
                     //spawn prop
-                    Instantiate(prop.item, poiLocation, Quaternion.identity, PropParent.transform);
-                    SmoothArea(poiLocation, 5);
+                    var landmark = Instantiate(prop.item, poiLocation + Vector3.down * prop.buryDepth, Quaternion.identity, PropParent.transform);
+                    if (landmark.TryGetComponent(out LoreSite lore)) lore.SetEntry(placedprops);
+                    SmoothArea(poiLocation, 5, prop.flatRadius);
                     failedplacements = 0;
                     Physics.SyncTransforms();
                     placedprops++;
@@ -238,23 +241,27 @@ public class TerrainGenerator : MonoBehaviour
 
         }
     }
-    void SmoothArea(Vector3 center, int radius)
+    //-- https://discussions.unity.com/t/leveling-terrain-below-gameobjects/762623
+    void SmoothArea(Vector3 center, int radius, int flatRadius = 0)
     {
         TerrainData data = GetComponent<Terrain>().terrainData;
-        int size = 4 * radius;
+        int outerRadius = 2 * radius + flatRadius;
+        int size = 2 * outerRadius;
         int res = data.heightmapResolution;
         if (size >= res) return;
         //-- stay inside the map so props near the edge don't break it
-        int x0 = Mathf.Clamp(Mathf.RoundToInt(center.x) - 2 * radius, 0, res - size);
-        int z0 = Mathf.Clamp(Mathf.RoundToInt(center.z) - 2 * radius, 0, res - size);
+        int x0 = Mathf.Clamp(Mathf.RoundToInt(center.x) - outerRadius, 0, res - size);
+        int z0 = Mathf.Clamp(Mathf.RoundToInt(center.z) - outerRadius, 0, res - size);
         float[,] hills = data.GetHeights(x0, z0, size, size);
-        for (int x = 0; x < size; x++)
+        int cx = Mathf.RoundToInt(center.x) - x0;
+        int cz = Mathf.RoundToInt(center.z) - z0;
+        float ground = hills[cz, cx];
+        for (int z = 0; z < size; z++)
         {
-            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
             {
-                hills[x, y] = Mathf.Lerp(hills[2 * radius, 2 * radius], hills[x, y], (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))) / (2 * radius));
-
-                // (hills[x, y] - center.y) * (1 - (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))));
+                float distance = Mathf.Sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                hills[z, x] = Mathf.Lerp(ground, hills[z, x], (distance - flatRadius) / (2 * radius));
             }
         }
         data.SetHeightsDelayLOD(x0, z0, hills);

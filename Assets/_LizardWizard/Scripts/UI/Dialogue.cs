@@ -87,6 +87,9 @@ public class Dialogue : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     [NonSerialized] public static bool inDialogue = false;
     private bool waitForRelease = false;
+    private bool readingInscription;
+    //-- https://discussions.unity.com/t/skipping-through-a-dialogue-using-the-same-keyboard-button/791411
+    private int lastDialogueEndFrame = -1; //-- so the press that ends a talk doesn't also open an inscription
     public NPC npc { get; private set; }
     [SerializeField, LabelOverride("Interaction Button Text")] private TMP_Text iButtonText;
     void Start()
@@ -100,7 +103,7 @@ public class Dialogue : MonoBehaviour
     {
         iButtonText.text = ButtonIcons.For(interactAction, inputs); //-- shows the controller button on a pad
         if (interactAction.IsPressed()) {
-            if (!waitForRelease && inDialogue) //Despite being in fixed update, this only runs while the object is enabled
+            if (!waitForRelease && inDialogue && !readingInscription) //Despite being in fixed update, this only runs while the object is enabled
             {
                 ContinueDialogue();
             }
@@ -160,11 +163,30 @@ public class Dialogue : MonoBehaviour
     public void EndDialogue()
     {
         inDialogue = false;
+        readingInscription = false;
+        lastDialogueEndFrame = Time.frameCount;
         npc = null;
         currentConvo = null;
         textBox.text = "";
         currentLineIndex = 0;
         gameObject.SetActive(false);
+    }
+
+    //-- shows a lore line in the dialogue box, no NPC needed
+    public bool ShowInscription(string inscription)
+    {
+        if (inDialogue || lastDialogueEndFrame == Time.frameCount) return false;
+        gameObject.SetActive(true);
+        inDialogue = true;
+        readingInscription = true;
+        waitForRelease = true;
+        textBox.text = inscription;
+        return true;
+    }
+
+    public void CloseInscription()
+    {
+        if (readingInscription) EndDialogue();
     }
 
     public void SaveNPC(float water)
@@ -178,6 +200,7 @@ public class Dialogue : MonoBehaviour
         //Check if the line is greater than 165 characters
         //If so, split at the word before 165 characters (or if the word is 10+ characters, split & hyphenate the word at character 165)
         textBox.text = currentConvo.GetLine(currentLineIndex);
+        npc.OnDialogueLineShown(currentConvo, currentLineIndex); //-- lets an NPC react to a line, like the beetle giving its gift
     }
 
     void UpdateQuest()
