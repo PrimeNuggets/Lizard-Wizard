@@ -800,6 +800,7 @@ MonoBehaviour:
   PauseMenu: {fileID: 2009351221}
   PauseOverlay: {fileID: 0}
   assistedCritters: {fileID: 198332525}
+  dyslexiaFont: {fileID: 11400000, guid: 0d39ce630c709524fb89416f2d828c3b, type: 2}
 --- !u!114 &226893736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4687,7 +4688,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 313.72366, y: -154}
+  m_AnchoredPosition: {x: 0, y: -154}
   m_SizeDelta: {x: -627.4435, y: 70.4477}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1439415870

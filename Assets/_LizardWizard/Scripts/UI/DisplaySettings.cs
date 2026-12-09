@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-//-- Frame rate + resolution options for the pause menu settings. saved in PlayerPrefs
+//-- both menus use the same frame rate and resolution settings in PlayerPrefs
 //-- (took over the fps cap that used to be in HandheldSupport)
 public class DisplaySettings
 {

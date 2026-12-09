@@ -4914,9 +4914,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   speed: 20
-  turnspeed: 1
+  turnspeed: 100
   repulsionforce: 5
-  lifetime: 0
+  lifetime: 10
 --- !u!114 &5072150411398832832
 MonoBehaviour:
   m_ObjectHideFlags: 0

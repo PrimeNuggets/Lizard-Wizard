@@ -111,7 +111,7 @@ Material:
     - _OutlineFadeEnd: 70
     - _OutlineFadeStart: 35
     - _OutlineSurfaceTint: 1
-    - _OutlineWidth: 1.1
+    - _OutlineWidth: 0
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1

@@ -195,6 +195,7 @@ Shader "LizardWizard/Toon"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 half fogFactor : TEXCOORD1;
+                float width : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -224,8 +225,9 @@ Shader "LizardWizard/Toon"
                 float pixelScale = _ScreenParams.y / 1080.0;
                 positionCS.xy += dirCS * width * pixelScale * 2.0 / _ScreenParams.xy * positionCS.w;
 
-                //-- width 0 = no outline, collapse the hull so nothing draws
-                output.positionCS = width > 0.001 ? positionCS : float4(0, 0, 0, 0);
+                //-- collapsing distant vertices stretches big triangles across the screen
+                output.positionCS = positionCS;
+                output.width = width;
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.fogFactor = ComputeFogFactor(positionCS.z);
                 return output;
@@ -233,6 +235,7 @@ Shader "LizardWizard/Toon"
 
             half4 OutlineFrag(Varyings input) : SV_Target
             {
+                clip(input.width - 0.001);
                 #ifdef LOD_FADE_CROSSFADE
                 LODFadeCrossFade(input.positionCS);
                 #endif

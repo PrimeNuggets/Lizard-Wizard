@@ -65,16 +65,21 @@ public class DragonArenaGate : MonoBehaviour
     {
         if (unlocked || player == null) return;
 
+        CharacterController controller = player.entityData != null ? player.entityData.entChar : null;
         Vector3 pos = player.transform.position;
         if (!IsInside(pos))
         {
-            lastOutside = pos;
-            hasLastOutside = true;
+            //-- only spots on the ground. saving mid jump kept putting it back in the air every frame
+            //-- while it pushed on the barrier, so it could hang there and flip forever
+            if (controller != null && controller.isGrounded)
+            {
+                lastOutside = pos;
+                hasLastOutside = true;
+            }
             return;
         }
         if (!hasLastOutside) return;
 
-        CharacterController controller = player.entityData != null ? player.entityData.entChar : null;
         if (controller != null) controller.enabled = false;
         player.transform.position = lastOutside;
         if (controller != null) controller.enabled = true;

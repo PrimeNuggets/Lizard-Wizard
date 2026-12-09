@@ -9,6 +9,7 @@ public class DragonBoss : EnemyAI
     [Header("Weak Spots")]
     [SerializeField, Tooltip("Seconds it reels back after a weak spot hit. It can't start charging again until this is over")] private float recoilTime = 1.5f;
     [SerializeField] private Material tearMaterial;
+    [SerializeField, Tooltip("Puddles from weak spot hits and the tears it drops while flying")] private PuddleSettings puddle = new PuddleSettings();
 
     [Header("Facing")]
     [SerializeField, Tooltip("Degrees per second it turns toward the lizard once it's noticed it. Slow on purpose, it's not taking the lizard seriously")] private float turnSpeed = 45f;
@@ -17,6 +18,7 @@ public class DragonBoss : EnemyAI
     private DragonVisual visual;
     private float recoilEndTime;
     private bool defeated;
+    private Player hintLizard;
 
     //-- the state machine can listen to this to decide what to do after getting hit
     public event Action<WeakSpot> WeakSpotHit;
@@ -39,9 +41,19 @@ public class DragonBoss : EnemyAI
         {
             if (spot.Type != WeakSpotType.Mouth) continue;
             WorldHintFloater.Attach(spot.gameObject, null, "Jump and land on its head!",
-                maxRange: 27f, offset: 0.7f, visibleWhen: () => IsCharging && spot.Exposed);
+                maxRange: 27f, offset: 0.7f, visibleWhen: () => ShowHeadHint(spot));
             break;
         }
+    }
+
+    //-- no hint once the lizard jumps, or when the dragon is up high (flying / on a pillar)
+    bool ShowHeadHint(WeakSpot spot)
+    {
+        if (!IsCharging || !spot.Exposed || WingsActive || Target == null) return false;
+        if (transform.position.y - Target.transform.position.y > 2f) return false;
+
+        if (hintLizard == null) Target.TryGetComponent(out hintLizard);
+        return hintLizard == null || hintLizard.entityData == null || hintLizard.entityData.grounded;
     }
 
     //-- Entity only turns the model toward where it's moving, and the dragon doesn't walk around,
@@ -159,12 +171,19 @@ public class DragonBoss : EnemyAI
 
     public void OnWeakSpotHit(WeakSpot spot)
     {
-        DragonWaterDrop.Spawn(spot.GetComponent<Collider>().bounds.center, entityData.groundLayer, tearMaterial);
+        DragonWaterDrop.Spawn(spot.GetComponent<Collider>().bounds.center, entityData.groundLayer, tearMaterial, puddle);
         InterruptAttack();
         recoilEndTime = Time.time + recoilTime;
 
         if (visual != null) visual.PlayFlinch();
         WeakSpotHit?.Invoke(spot);
+    }
+
+    //-- drips a tear from its body that lands on the ground under spot
+    public void DropTear(Vector3 spot)
+    {
+        Vector3 from = entityData.entChar != null && entityData.entChar.enabled ? entityData.entChar.bounds.center : transform.position;
+        DragonWaterDrop.Spawn(from, spot, entityData.groundLayer, tearMaterial, puddle);
     }
 
     public void ResetFight(Vector3 position, Quaternion rotation)

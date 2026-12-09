@@ -11,7 +11,7 @@ PrefabInstance:
     - target: {fileID: -8892665970968623786, guid: 8f3a2b556e93b9b418375fddf545775a, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 22e751de32404ec4b98830fc329edf3f, type: 2}
+      objectReference: {fileID: 2100000, guid: 2affa3a61f70958469c1688e147a2833, type: 2}
     - target: {fileID: -8892665970968623786, guid: 8f3a2b556e93b9b418375fddf545775a, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
@@ -75,5 +75,38 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8f3a2b556e93b9b418375fddf545775a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6967998700747220597}
   m_SourcePrefab: {fileID: 100100000, guid: 8f3a2b556e93b9b418375fddf545775a, type: 3}
+--- !u!1 &4758652534790597182 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8f3a2b556e93b9b418375fddf545775a, type: 3}
+  m_PrefabInstance: {fileID: 5677711562127284079}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6967998700747220597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4758652534790597182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8abd87618c09fa45bf7d552877860ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeetleSkin
+  body: {fileID: 5358632642794197561}
+  skins:
+  - {fileID: 2100000, guid: 2affa3a61f70958469c1688e147a2833, type: 2}
+  - {fileID: 2100000, guid: 5a71bc48ce1f46b439b376014d8a81f5, type: 2}
+  - {fileID: 2100000, guid: 4d609d0cb24706e4190d69d6dc32f016, type: 2}
+  - {fileID: 2100000, guid: d4499250a9a22e94d84b5ab8d405f597, type: 2}
+  - {fileID: 2100000, guid: ac6272ed3d9a4154fb3fd38bfdee44b0, type: 2}
+  - {fileID: 2100000, guid: 49676e54d9d516b4d81743c9aa94d512, type: 2}
+--- !u!137 &5358632642794197561 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -8892665970968623786, guid: 8f3a2b556e93b9b418375fddf545775a, type: 3}
+  m_PrefabInstance: {fileID: 5677711562127284079}
+  m_PrefabAsset: {fileID: 0}

@@ -12,17 +12,17 @@ public class MenuUIScript : MonoBehaviour
     [SerializeField] private GameObject PauseMenu;
     [SerializeField] private Image PauseOverlay;
     [SerializeField] private TMP_Text assistedCritters;
+    [SerializeField] private TMP_FontAsset dyslexiaFont;
     private bool gameIsPaused;
     private InputAction pauseAction; //-- Esc or Start, from the player's input actions
     //-- settings submenu, built from the pause menu buttons at start
-    private DisplaySettings displaySettings = new DisplaySettings();
+    private SettingsMenuControls settingsControls;
     private Button[] pauseButtons;
     private Button[] settingsButtons;
     private Button openSettingsButton;
     private TMP_Text pauseHeading;
-    private TMP_Text frameRateLabel;
-    private TMP_Text resolutionLabel;
     private string pauseHeadingText;
+    private Color pauseHeadingColor;
     private TextAlignmentOptions pauseHeadingAlignment;
     private bool settingsOpen;
     private TextMeshProUGUI trickBoostLabel;
@@ -38,12 +38,12 @@ public class MenuUIScript : MonoBehaviour
         var input = FindAnyObjectByType<PlayerInput>();
         if (input != null) pauseAction = input.actions.FindAction("Player/Pause");
 
-        displaySettings.Load();
         CreateSettingsMenu();
+        AccessibilitySettings.InitializeFont(dyslexiaFont);
 
         if (assistedCritters != null)
         {
-            TutorialHintHUD.AttachTo(assistedCritters.GetComponentInParent<Canvas>(), assistedCritters.font);
+            TutorialHintHUD.AttachTo(assistedCritters.GetComponentInParent<Canvas>(), AccessibilitySettings.GetOriginalFont(assistedCritters));
         }
     }
     void Update()
@@ -85,6 +85,8 @@ public class MenuUIScript : MonoBehaviour
         }
     }
 
+    private void LateUpdate() => AccessibilitySettings.ApplyPendingFontChanges();
+
     //-- "TRICK BOOST" text at the top of the screen, made the first time you land a flip
     public void ShowTrickBoost()
     {
@@ -97,7 +99,7 @@ public class MenuUIScript : MonoBehaviour
             labelObject.transform.SetParent(canvas.transform, false);
             trickBoostLabel = labelObject.AddComponent<TextMeshProUGUI>();
             trickBoostLabel.text = "TRICK BOOST";
-            trickBoostLabel.font = assistedCritters.font;
+            trickBoostLabel.font = AccessibilitySettings.GetOriginalFont(assistedCritters);
             trickBoostLabel.fontSize = 32f;
             trickBoostLabel.fontStyle = FontStyles.Bold;
             trickBoostLabel.alignment = TextAlignmentOptions.Center;
@@ -212,14 +214,15 @@ public class MenuUIScript : MonoBehaviour
             {
                 pauseHeading = text;
                 pauseHeadingText = text.text;
+                pauseHeadingColor = text.color;
                 pauseHeadingAlignment = text.alignment;
                 break;
             }
         }
 
-        Button restartButton = CreateButton(template, "Restart", RestartGame);
-        originalButtons.Insert(1, restartButton);
-        openSettingsButton = CreateButton(template, "Settings", () => ShowSettings(true));
+        Transform parent = PauseMenu.transform;
+        originalButtons.Insert(1, SettingsMenuControls.CreateButton(template, parent, "Restart", RestartGame));
+        openSettingsButton = SettingsMenuControls.CreateButton(template, parent, "Settings", () => ShowSettings(true));
         originalButtons.Insert(originalButtons.Count - 1, openSettingsButton);
         pauseButtons = originalButtons.ToArray();
         for (int i = 0; i < pauseButtons.Length; i++)
@@ -227,32 +230,19 @@ public class MenuUIScript : MonoBehaviour
             PositionButton(pauseButtons[i], 161 - 56 * i);
         }
 
-        Button frameRate = CreateButton(template, "Frame Rate", ToggleFrameRate);
-        Button resolution = CreateButton(template, "Resolution", CycleResolution);
-        Button back = CreateButton(template, "Back", () => ShowSettings(false));
-        frameRateLabel = frameRate.GetComponentInChildren<TMP_Text>(true);
-        resolutionLabel = resolution.GetComponentInChildren<TMP_Text>(true);
-        settingsButtons = new[] { frameRate, resolution, back };
+        TMP_Text headingTemplate = pauseHeading != null ? pauseHeading : template.GetComponentInChildren<TMP_Text>(true);
+        settingsControls = new SettingsMenuControls(parent, template, headingTemplate, 420f);
+        Button back = SettingsMenuControls.CreateButton(template, parent, "Back", () => ShowSettings(false));
+        settingsButtons = new[] { settingsControls.FrameRate, settingsControls.Resolution, settingsControls.Arachnophobia, settingsControls.DyslexiaFont, back };
+        float[] buttonPositions = { 133f, 80f, -23f, -76f, -136f };
         for (int i = 0; i < settingsButtons.Length; i++)
         {
-            PositionButton(settingsButtons[i], 110 - 80 * i);
+            PositionButton(settingsButtons[i], buttonPositions[i]);
+            settingsButtons[i].GetComponentInChildren<TMP_Text>(true).color = Color.white;
             settingsButtons[i].gameObject.SetActive(false);
         }
-    }
-
-    private Button CreateButton(Button template, string label, UnityEngine.Events.UnityAction action)
-    {
-        Button button = Instantiate(template, PauseMenu.transform);
-        button.name = label;
-        button.onClick = new Button.ButtonClickedEvent();
-        button.onClick.AddListener(action);
-        TMP_Text text = button.GetComponentInChildren<TMP_Text>(true);
-        text.text = label;
-        text.enableAutoSizing = true;
-        text.textWrappingMode = TextWrappingModes.NoWrap;
-        text.fontSizeMin = 16f;
-        text.fontSizeMax = 24f;
-        return button;
+        settingsControls.AccessibilityHeading.rectTransform.anchoredPosition = new Vector2(0f, 28f);
+        settingsControls.AccessibilityHeading.gameObject.SetActive(false);
     }
 
     private static void PositionButton(Button button, float y)
@@ -269,35 +259,18 @@ public class MenuUIScript : MonoBehaviour
         if (pauseHeading != null)
         {
             pauseHeading.text = show ? "Settings" : pauseHeadingText;
+            pauseHeading.color = show ? Color.white : pauseHeadingColor;
             pauseHeading.alignment = show ? TextAlignmentOptions.Center : pauseHeadingAlignment;
         }
         foreach (Button button in pauseButtons) button.gameObject.SetActive(!show);
         foreach (Button button in settingsButtons) button.gameObject.SetActive(show);
-        if (show) RefreshSettingsLabels();
+        settingsControls.AccessibilityHeading.gameObject.SetActive(show);
+        if (show) settingsControls.UpdateLabels();
         if (EventSystem.current != null)
         {
             Button selectedButton = show ? settingsButtons[0] : openSettingsButton;
             EventSystem.current.SetSelectedGameObject(selectedButton.gameObject);
         }
-    }
-
-    private void ToggleFrameRate()
-    {
-        displaySettings.ToggleBatterySaving();
-        RefreshSettingsLabels();
-    }
-
-    private void CycleResolution()
-    {
-        displaySettings.CycleResolution();
-        RefreshSettingsLabels();
-    }
-
-    private void RefreshSettingsLabels()
-    {
-        frameRateLabel.text = displaySettings.BatterySaving ? "Frame Rate: Battery Saving (60 FPS)" : "Frame Rate: Uncapped";
-        Vector2Int resolution = displaySettings.Resolution;
-        resolutionLabel.text = "Resolution: " + resolution.x + "x" + resolution.y;
     }
 
     private bool PausePressed()

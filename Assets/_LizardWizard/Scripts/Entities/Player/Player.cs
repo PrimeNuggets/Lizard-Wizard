@@ -54,6 +54,7 @@ public class Player : MonoBehaviour
             private const float TrickBoostSpeed = 17f;
             private float trickBoostSpeed = TrickBoostSpeed;
             private float trickBoostRemaining;
+            private string landSound; //-- which sound the current landing gets, the crash wins over the rest
             private Vector3 trickBoostDirection;
             private bool trickBoostAppliedThisTick;
             private float slideHintTime;
@@ -291,6 +292,7 @@ public class Player : MonoBehaviour
 
             //-- jumping again ends the boost early
             if (jumpPressed && wasGrounded && entityData.ctrl) {
+                PlayLizardSFX("LizardJump", 5);
                 trickBoostRemaining = 0f;
                 jumpSpinProgress = 0f;
             }
@@ -362,12 +364,16 @@ public class Player : MonoBehaviour
                 }
 
                 //-- half+ flip landing = boost + sand puff + rumble + text
+                landSound = "LizardLand";
                 ProcessTrick(movement, jumpSpinProgress, trickLandingChecks);
                 if (trickLandingChecks.Sum() <= -2)
                 {
                     Debug.Log($"Crash Landing: {trickLandingChecks.Sum()}");
                     Tumble(movement, -0.25f); //Lesser punishment for not attempting a trick
                 }
+                //-- only one sound per landing, Tumble can run twice on a bad one
+                if (landSound == "LizardLand") PlayLizardSFX(landSound);
+                else PlayLizardSFX(landSound, 5);
             }
             /*
                 NOTE: This implementation of a 'released' function hypothetically might miss sometimes.
@@ -543,6 +549,7 @@ public class Player : MonoBehaviour
 
             entityData.momentum += boost;
 
+            landSound = "TrickDash";
             lizardAnimation.PlayTrickLanding(boostDirection);
             GetComponent<ControllerHaptics>()?.Play(0.7f, 0.45f, 0.19f);
             menu?.ShowTrickBoost();
@@ -551,10 +558,17 @@ public class Player : MonoBehaviour
         void Tumble(Vector3 movement, float momentumMod = 1f)
         {
             lizardAnimation?.PlayTumble(movement);
+            landSound = "LizardCrash";
             
             entityData.momentum *= momentumMod;
             entityData.storedMomentum *= momentumMod;
             trickBoostRemaining = 0f;
+        }
+        void PlayLizardSFX(string name, int takes = 0)
+        {
+            if (AudioManager.instance == null) return;
+            if (takes > 0) AudioManager.instance.PlayRandomSFX(name, takes);
+            else AudioManager.instance.PlaySFX(name);
         }
     #endregion
     #region Spell Methods

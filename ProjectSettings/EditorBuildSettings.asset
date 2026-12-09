@@ -6,7 +6,10 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_LizardWizard/Scenes/MainMenu.unity
+    guid: 16a2c744cea54c889acf490add3ff8d0
+  - enabled: 1
     path: Assets/_LizardWizard/Scenes/Main.unity
-    guid: f00e9c90ff93e104ca22966e05994914
+    guid: 7340bb08066d17a40911c71e0ed97157
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

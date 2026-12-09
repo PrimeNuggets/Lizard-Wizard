@@ -42,6 +42,8 @@ public class QuestRunner : MonoBehaviour
         if (achievementDone != null)
         {
             achievementDone.enabled = false;
+            //-- the popup canvas sits inside the GUI canvas, so turning it off alone doesn't hide the text
+            if (achievementText != null) achievementText.enabled = false;
         }
     }
 
@@ -243,6 +245,7 @@ public class QuestRunner : MonoBehaviour
             textRect.localScale = Vector3.zero;
             textRect.localRotation = originalRotation;
             achievementDone.enabled = true;
+            achievementText.enabled = true;
 
             yield return AnimateAchievement(
                 textRect, originalScale, originalRotation,
@@ -275,6 +278,7 @@ public class QuestRunner : MonoBehaviour
             );
 
             achievementDone.enabled = false;
+            achievementText.enabled = false;
 
             textRect.localScale = originalScale;
             textRect.localRotation = originalRotation;

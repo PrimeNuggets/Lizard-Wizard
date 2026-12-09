@@ -17,6 +17,7 @@ using Unity.VisualScripting;
 using System.Threading.Tasks;
 using System.Collections;
 using static Aspect;
+using System.Collections.Generic;
 
 public class WaterLevelPercentScore : MonoBehaviour
 {
@@ -68,6 +69,17 @@ public class WaterLevelPercentScore : MonoBehaviour
     private bool IsNearWaterSource = false; //for water regen sources that exist on the map (excluding trinket effects)
     private bool playedRechargeSound;
     private float oasisHintTime;
+    //-- water always shows, the heart hides until you get hit or water gets low
+    private List<Graphic> hudGraphics = new List<Graphic>();
+    private float hudAlpha = 1f;
+    private float hudWakeTimer;
+    private float lowWaterPercent = 30f;
+    //-- damaged heart pops out from behind the heart like a ring when you get hit
+    private Vector3 damagedBaseScale;
+    private float ringTimer = -1f;
+    private float ringTime = 0.3f;
+    private Color waterRingColor = new Color(0.45f, 0.9f, 1f);
+    private Color healthRingColor = new Color(1f, 0.25f, 0.25f);
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void StartScoring(Entity entityTemplate) //Replacing the start method & using player entity data to remove the need for multiple initializations - Xavier
     {
@@ -90,9 +102,22 @@ public class WaterLevelPercentScore : MonoBehaviour
         MaxWaterLevel = Water(true);
         //waterAmount = 100;
         //waterLevelPercentText.text = "H20: " + waterAmount + "%";
-        waterLevelPercentText.text = "H20: " + Water().ToString("F2") + "mL";
+        waterLevelPercentText.text = WaterText();
         //Debug.Log(entityData.water.GetCurrent().ToString());
         WaterMeter.fillAmount = MaxWaterLevel;
+        damagedBaseScale = HeartDamagedIcon.transform.localScale;
+        hudGraphics.Clear();
+        hudGraphics.Add(HeartShieldIcon);
+        hudGraphics.Add(HeartFrailIcon);
+        hudGraphics.Add(HeartBrokenIcon);
+        hudWakeTimer = 3f;
+        //-- dark edge so it all reads on the sand
+        AddEdge(WaterMeter.transform.parent.GetComponent<Graphic>());
+        AddEdge(HeartShieldIcon);
+        AddEdge(HeartFrailIcon);
+        AddEdge(HeartBrokenIcon);
+        waterLevelPercentText.outlineWidth = 0.25f;
+        waterLevelPercentText.outlineColor = new Color32(40, 25, 15, 255);
         //playerInput = GetComponent<PlayerInput>();
     }
 
@@ -108,11 +133,53 @@ public class WaterLevelPercentScore : MonoBehaviour
         {
             WaterMovementLoss();
         }
-        string text = "H20: " + WaterPercentage().ToString("F2") + "mL";
-        if (Water() >= MaxWaterLevel) text = "H20: 100.00mL";
-        if (Water() <= 0f) text = "H20: 0.00mL";
-        UpdateText(text);
+        UpdateText(WaterText());
         MortalDanger();
+    }
+
+    void Update()
+    {
+        UpdateHudFade();
+        UpdateDamageRing();
+    }
+
+    //-- just a whole number now, the hat fill already shows the amount
+    private string WaterText()
+    {
+        return Mathf.RoundToInt(WaterPercentage()) + "%";
+    }
+
+    private void AddEdge(Graphic g)
+    {
+        if (g == null || g.GetComponent<Outline>() != null) return;
+        Outline edge = g.gameObject.AddComponent<Outline>();
+        edge.effectColor = new Color(0.15f, 0.1f, 0.05f, 0.8f);
+        //-- the icons are scaled down, so push the edge out more to keep it about 1.5px on screen
+        float scale = Mathf.Max(0.01f, g.transform.localScale.x);
+        edge.effectDistance = new Vector2(1.5f, -1.5f) / scale;
+    }
+
+    private void UpdateHudFade()
+    {
+        if (WaterPercentage() < lowWaterPercent) hudWakeTimer = 2f;
+        hudWakeTimer -= Time.deltaTime;
+        bool awake = hudWakeTimer > 0f;
+        //-- quick to show up, slower to go away
+        hudAlpha = Mathf.MoveTowards(hudAlpha, awake ? 1f : 0f, Time.deltaTime * (awake ? 6f : 1.5f));
+        foreach (Graphic g in hudGraphics)
+        {
+            if (g != null) g.canvasRenderer.SetAlpha(hudAlpha);
+        }
+    }
+
+    private void UpdateDamageRing()
+    {
+        if (ringTimer < 0f) return;
+        ringTimer += Time.deltaTime;
+        float t = Mathf.Clamp01(ringTimer / ringTime);
+        HeartDamagedIcon.transform.localScale = damagedBaseScale * Mathf.Lerp(1f, 1.6f, t);
+        HeartDamagedIcon.canvasRenderer.SetAlpha(1f - t);
+        if (t >= 1f) ringTimer = -1f;
     }
 
     private float WaterPercentage()
@@ -140,7 +207,7 @@ public class WaterLevelPercentScore : MonoBehaviour
                 SetWater(0);
             }
             // this was to ensure the display would always be 0 and not go further.
-            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
+            waterLevelPercentText.text = WaterText();
             WaterMeter.fillAmount = WaterPercentage() / 100f;
         }
         else
@@ -195,7 +262,7 @@ public class WaterLevelPercentScore : MonoBehaviour
             {
                 SetWater(0);
             }
-            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
+            waterLevelPercentText.text = WaterText();
             //Debug.Log(entityData.water.GetCurrent().ToString());
         }
 
@@ -227,7 +294,7 @@ public class WaterLevelPercentScore : MonoBehaviour
             {
                 SetWater(0);
             }
-            waterLevelPercentText.text = "H20: " + WaterPercentage().ToString("F2") + "mL";
+            waterLevelPercentText.text = WaterText();
             //Debug.Log(entityData.water.GetCurrent().ToString());
         }
 
@@ -281,6 +348,12 @@ public class WaterLevelPercentScore : MonoBehaviour
     public void DisplayDamagedHealth()
     {
         HeartDamagedIcon.gameObject.SetActive(true);
+        //-- blue if the water took the hit, red if it went to health
+        HeartDamagedIcon.color = Water() > 0 ? waterRingColor : healthRingColor;
+        HeartDamagedIcon.transform.localScale = damagedBaseScale;
+        ringTimer = 0f;
+        hudAlpha = 1f;
+        hudWakeTimer = 2f;
     }
     public void DisplayHealth()
     {

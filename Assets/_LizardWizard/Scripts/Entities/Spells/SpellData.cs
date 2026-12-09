@@ -92,6 +92,7 @@ public class SpellData : AttackData, ISpell
                 //if (rootData.GetStateType() == 'A') velocity *= 0.25f; //The lack of friction in the air requires a dampener
 
 
+                if (player != null && AudioManager.instance != null) AudioManager.instance.PlayRandomSFX("Dash", 4); //-- dash whoosh
                 rootData.momentum = (
                     right * velocity.x +
                     Vector3.up * velocity.y +

@@ -108,6 +108,8 @@ public class ProjectileCollider : AttackCollider
         //-- super armor still takes damage, it just doesn't get knocked around (bosses)
         if (!attack.flags.Contains("no_flinch") && !otherData.superArmor) {
             Transform attacker = entityData.visualRoot != null ? entityData.visualRoot : entity.transform;
+            //-- push the way the shot was flying, not the way the shooter faces (the dragon's fireballs come in from all sides)
+            if (projectile != null) attacker = projectile.transform;
 
             Vector3 forward = Vector3.ProjectOnPlane(attacker.forward, Vector3.up).normalized;
             if (!VerifyVector(forward)) forward = Vector3.forward;
@@ -137,6 +139,9 @@ public class ProjectileCollider : AttackCollider
         switch (enemyType)
         {
             case Aspect.aspect.Enemy:
+                //-- spider chitters now and then when it gets shot
+                if (enemy.GetComponent<SpiderAI>() != null && UnityEngine.Random.value < 0.35f && AudioManager.instance != null)
+                    AudioManager.instance.PlaySFX("SpiderHit");
                 break;
             case Aspect.aspect.NPC:
                 break;
