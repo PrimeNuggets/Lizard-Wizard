@@ -26,6 +26,7 @@ public class ControllerHaptics : MonoBehaviour
     [SerializeField] private RumblePulse onHurt = new RumblePulse { low = 0.9f, high = 0.6f, duration = 0.3f };
     [SerializeField] private RumblePulse onLand = new RumblePulse { low = 0.35f, high = 0.1f, duration = 0.08f };
     [SerializeField] private RumblePulse onSpellCast = new RumblePulse { low = 0.2f, high = 0.5f, duration = 0.12f };
+    [SerializeField, Min(0f), Tooltip("Seconds in the air before a landing rumbles, so bumpy dunes and slides don't buzz")] private float landAirTime = 0.25f;
 
     [Header("Controllers")]
     [SerializeField] private DualSensePad dualSense = new DualSensePad();
@@ -41,6 +42,7 @@ public class ControllerHaptics : MonoBehaviour
     private InputAction[] spellActions;
     private bool wasHitPaused;
     private bool wasGrounded = true;
+    private float airTime;
 
     private float pulseLow, pulseHigh, pulseTimeLeft;
     private bool motorsOn;
@@ -115,7 +117,9 @@ public class ControllerHaptics : MonoBehaviour
         if (data.entChar != null)
         {
             bool grounded = data.entChar.isGrounded;
-            if (grounded && !wasGrounded) Play(onLand);
+            //-- only after a real jump or fall, dunes and fast slides lose ground contact for a frame or two
+            if (grounded && !wasGrounded && airTime >= landAirTime) Play(onLand);
+            airTime = grounded ? 0f : airTime + Time.deltaTime;
             wasGrounded = grounded;
         }
 

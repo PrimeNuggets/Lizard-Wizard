@@ -14,6 +14,8 @@ public sealed class LizardAnimation : MonoBehaviour
     private const float MaxCrawlPlayback = 1.15f; //-- keep legs at a natural pace even as walk speed covers more ground
     public const float SpinCommitProgress = 0.1f; //-- about 60 degrees into the flip. let go before this and it just cancels
     private const float SpinSettleSpeed = 0.45f; //-- how fast he drifts back upright after letting go
+    private const float CrawlRootClearance = 0.055f; //-- gap between his belly and the sand
+    private const float CrawlHalfLength = 0.25f; //-- half his body length, used to tilt him on slopes
 
     [SerializeField] private Animator animator;
     [SerializeField, Tooltip("On: Surf while idle, Sprawl while sliding.\nOff reverses them.")]
@@ -101,7 +103,7 @@ public sealed class LizardAnimation : MonoBehaviour
         animator.SetFloat("CrawlBlend", stride, 0.15f, Time.deltaTime);
         float strideSpeed = Mathf.Lerp(CrawlClipSpeed, CrawlFastClipSpeed, animator.GetFloat("CrawlBlend"));
         animator.SetFloat("CrawlSpeed", Mathf.Clamp(clipSpeed / strideSpeed, 0.3f, MaxCrawlPlayback));
-        UpdateHoverGlow(data);
+        UpdateHoverGlow(data, sliding, groundSpeed);
 
         //-- flinch on the Hit layer the moment he gets hurt, it adds on top of whatever he's doing
         bool hurt = data != null && data.IsHurt;
@@ -319,7 +321,7 @@ public sealed class LizardAnimation : MonoBehaviour
     }
 
     //-- blue hover spell under his feet while he surfs, plus a short trail behind it
-    private void UpdateHoverGlow(Entity data)
+    private void UpdateHoverGlow(Entity data, bool sliding, float groundSpeed)
     {
         if (hoverGlowMaterial == null || footL == null || footR == null) return;
         if (hoverAura == null) CreateHoverGlow();
@@ -338,6 +340,22 @@ public sealed class LizardAnimation : MonoBehaviour
         //-- lift him a little off the sand while hovering so his feet sit on top of the hover spell
         Vector3 visPos = visual.localPosition;
         visPos.y = visualRestY + 0.08f * hoverBlend;
+
+        //-- on a fast uphill dash, keep him from sinking into the slope
+        //-- https://discussions.unity.com/t/walking-down-slopes-and-positioning-char-with-raycast/403805
+        if (!sliding && data != null && !data.jumped && groundSpeed > data.speed.GetCurrent() * 1.1f)
+        {
+            Bounds bounds = character.bounds;
+            if (Physics.Raycast(bounds.center, Vector3.down, out RaycastHit hit,
+                    bounds.extents.y + data.groundProbeDist, data.groundLayer, QueryTriggerInteraction.Ignore)
+                && Vector3.Angle(hit.normal, Vector3.up) <= character.slopeLimit)
+            {
+                float slopePitch = Vector3.ProjectOnPlane(visual.forward, hit.normal).normalized.y;
+                float pitchClearance = Mathf.Abs(slopePitch - visual.forward.y) * CrawlHalfLength;
+                float lift = hit.point.y + CrawlRootClearance + pitchClearance - transform.position.y;
+                visPos.y = Mathf.Max(visPos.y, visualRestY + lift);
+            }
+        }
         visual.localPosition = visPos;
 
         Vector3 up = visual.up;

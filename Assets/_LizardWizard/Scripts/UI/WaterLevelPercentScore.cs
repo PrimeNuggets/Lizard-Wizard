@@ -116,8 +116,6 @@ public class WaterLevelPercentScore : MonoBehaviour
         AddEdge(HeartShieldIcon);
         AddEdge(HeartFrailIcon);
         AddEdge(HeartBrokenIcon);
-        waterLevelPercentText.outlineWidth = 0.25f;
-        waterLevelPercentText.outlineColor = new Color32(40, 25, 15, 255);
         //playerInput = GetComponent<PlayerInput>();
     }
 

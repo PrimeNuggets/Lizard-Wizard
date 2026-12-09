@@ -36,6 +36,10 @@ public class DisplaySettings
         AddResolution(native, 1280, 720);
 
         Vector2Int saved = new Vector2Int(PlayerPrefs.GetInt(WidthKey), PlayerPrefs.GetInt(HeightKey));
+        //-- first launch on a handheld: 1920x1200 instead of the legion go's native 2560x1600. a lot less to draw,
+        //-- still sharp on an 8.8" screen, and it can be changed in Settings. the legion go s is already 1920x1200
+        //-- https://docs.unity.com/en-us/engine/6000.6/manual/cameras/resolution-scale/introduction
+        if (saved.x == 0 && (HandheldSupport.IsSteamOS || HandheldSupport.IsLegionGo)) saved = new Vector2Int(1920, 1200);
         selectedResolution = Mathf.Max(0, resolutions.IndexOf(saved));
         if (saved.x > 0 && saved.y > 0) ApplyResolution();
     }

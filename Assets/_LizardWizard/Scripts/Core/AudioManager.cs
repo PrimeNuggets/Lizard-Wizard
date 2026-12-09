@@ -10,6 +10,7 @@ public class AudioManager : MonoBehaviour
     {
         public string name;
         public AudioClip clip;
+        [Range(0f, 3f), Tooltip("Sound effects only. Above 1 turns up a quiet clip, too high and it can crackle")] public float volume = 1f;
     }
 
     public static AudioManager instance;
@@ -209,7 +210,7 @@ public class AudioManager : MonoBehaviour
         }
 
         //-- https://docs.unity3d.com/ScriptReference/AudioSource.PlayOneShot.html
-        sfxSource.PlayOneShot(s.clip, sfxVolume);
+        sfxSource.PlayOneShot(s.clip, sfxVolume * s.volume); //-- per sound volume so quiet clips can be turned up
     }
 
     //-- for sounds with a few takes (name_1, name_2...), picks one so it doesnt sound copy pasted

@@ -15,6 +15,16 @@ public class DragonEncounter : MonoBehaviour
     [SerializeField, Tooltip("Song from the AudioManager music list that plays once the dragon spots the lizard")] private string fightMusic = "Boss";
     [SerializeField, Tooltip("Song that comes back when the fight ends or the lizard leaves")] private string afterFightMusic = "Explore";
 
+    [Header("Speech")]
+    [SerializeField, Min(1f), Tooltip("Seconds between taunts")] private float speechInterval = 12f;
+    [SerializeField, Min(0.5f), Tooltip("Seconds each taunt stays up")] private float speechDuration = 3.5f;
+    [SerializeField, TextArea, Tooltip("Phase 1 lines, cocky")] private string[] groundTaunts;
+    [SerializeField, TextArea, Tooltip("Phase 2 lines, once he takes off")] private string[] airTaunts;
+
+    [Header("Reward")]
+    [SerializeField, Tooltip("Trinket that always drops when he dies")] private TrinketDefinition dragonScale;
+    [SerializeField, Tooltip("Where the scale spawns, center of the coliseum")] private Transform rewardPoint;
+
     [Header("Ground")]
     [SerializeField, Tooltip("Seconds between charges")] private float restTime = 4f;
     [SerializeField, Tooltip("Seconds the mouth stays open")] private float chargeTime = 3f;
@@ -46,6 +56,10 @@ public class DragonEncounter : MonoBehaviour
     private float timeOutside;
     private Vector3 spawnPosition;
     private Quaternion spawnRotation;
+    private WorldHintFloater speechBubble;
+    private float nextSpeech;
+    private float speechUntil;
+    private int speechLine;
 
     void OnEnable()
     {
@@ -81,6 +95,12 @@ public class DragonEncounter : MonoBehaviour
         {
             if (healthBar != null) healthBar.HideHealth();
             dragon.BeginDefeat();
+            if (dragonScale != null && rewardPoint != null)
+            {
+                var pickup = Instantiate(dragonScale.prefab, rewardPoint.position, rewardPoint.rotation);
+                dragonScale.Initialize(pickup);
+            }
+            Scoring.AddValue("dragon.killed", 1); //-- counts for the Dragon Slayer achievement
             PlayMusic(afterFightMusic);
             enabled = false;
             return;
@@ -92,6 +112,7 @@ public class DragonEncounter : MonoBehaviour
             if (!TargetInZone() || Time.time - dragon.LastDetectionTime > 1f) return;
             spotted = true;
             timer = 0f;
+            Speak(groundTaunts);
             PlayMusic(fightMusic);
             if (healthBar != null)
             {
@@ -103,6 +124,7 @@ public class DragonEncounter : MonoBehaviour
         else if (TargetInZone())
         {
             timeOutside = 0f;
+            if (Time.time >= nextSpeech) Speak(hasFlown ? airTaunts : groundTaunts);
         }
         else
         {
@@ -184,6 +206,8 @@ public class DragonEncounter : MonoBehaviour
         charges = 0;
         timer = 0f;
         timeOutside = 0f;
+        speechLine = 0;
+        speechUntil = 0f;
 
         if (flight != null) flight.FlyInPlace();
         if (fireballs != null)
@@ -204,6 +228,21 @@ public class DragonEncounter : MonoBehaviour
     void PlayMusic(string song)
     {
         if (AudioManager.instance != null && !string.IsNullOrEmpty(song)) AudioManager.instance.PlayMusic(song);
+    }
+
+    //-- shows the next taunt in a bubble over his head
+    //-- https://discussions.unity.com/t/speech-bubbles-in-2d-that-appears-relative-to-3d-space/627599
+    private void Speak(string[] lines)
+    {
+        nextSpeech = Time.time + speechInterval;
+        if (lines == null || lines.Length == 0) return;
+
+        if (speechBubble == null)
+            speechBubble = WorldHintFloater.Attach(dragon.gameObject, null, "", maxRange: 65f,
+                offset: 1.2f, visibleWhen: () => spotted && Time.time < speechUntil, size: 2.5f); //-- big enough to read across the arena on a handheld screen
+        speechBubble.SetLabel(lines[speechLine % lines.Length]);
+        speechLine++;
+        speechUntil = Time.time + speechDuration;
     }
 
     bool ShouldFly()
@@ -275,6 +314,11 @@ public class DragonEncounter : MonoBehaviour
         if (dragon.IsCharging) dragon.SetCharging(false);
 
         phase = Phase.Climbing;
+        if (!hasFlown) //-- first takeoff starts the phase 2 lines from the top
+        {
+            speechLine = 0;
+            Speak(airTaunts);
+        }
         hasFlown = true;
         charges = 0;
 

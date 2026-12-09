@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Dragon
   m_EditorClassIdentifier: Assembly-CSharp::Entity
   health:
-    max: 80
+    max: 90
   water:
     max: 0
   speed:
