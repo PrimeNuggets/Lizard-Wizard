@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 02
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'When the first gate opened, the rain rose from the ground.'
+  inscription: 'The wells sank another hand deeper. Imri says the water is not gone. Something is calling it.'

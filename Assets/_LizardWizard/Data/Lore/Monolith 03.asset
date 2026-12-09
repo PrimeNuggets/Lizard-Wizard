@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Monolith 03
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'The last keeper left a hat by the door. Inside the brim were a red scale and a name worn smooth.'
+  inscription: 'The great one came through the gate with our last rain on its wings. It is still waiting.'

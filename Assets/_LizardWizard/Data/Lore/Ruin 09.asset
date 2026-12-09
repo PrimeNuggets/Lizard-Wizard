@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 09
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'When the wells dried up, we moved our dens under the shade of the pillars.'
+  inscription: 'IMRI: The sand came through the lower gate. Not blown, not poured. It walked. We sealed the gate.'

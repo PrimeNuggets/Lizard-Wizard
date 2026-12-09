@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 07
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'The dragon asked for a crown. We built it a coliseum and called it a gift.'
+  inscription: 'ODO: The red scale is still warm after forty days. I keep it under my pillow. I only dream of fire now.'

@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 06
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'The old roads all lead to wells. Follow the stones if you run out of water.'
+  inscription: 'The bells are silent now. The great one woke when they rang. We tell time by shadows.'

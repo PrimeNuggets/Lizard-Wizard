@@ -80,6 +80,8 @@ public class MenuUIScript : MonoBehaviour
             if (inventoryDisplay.IsVisible || (!gameIsPaused && Time.timeScale > 0f && !Dialogue.inDialogue))
                 inventoryDisplay.Toggle();
         }
+        //-- close the bag when a talk or inscription starts, it sits on top of the dialogue box
+        if (inventoryDisplay != null && Dialogue.inDialogue && inventoryDisplay.IsVisible) inventoryDisplay.SetVisible(false);
 
         if (!gameIsPaused)
         {
@@ -239,13 +241,16 @@ public class MenuUIScript : MonoBehaviour
         }
 
         Transform parent = PauseMenu.transform;
-        originalButtons.Insert(1, SettingsMenuControls.CreateButton(template, parent, "Restart", RestartGame));
+        //-- the prefab has its own Restart button now, only add one if it is missing
+        bool hasRestart = originalButtons.Exists(b => b.GetComponentInChildren<TMP_Text>(true)?.text == "Restart");
+        if (!hasRestart) originalButtons.Insert(1, SettingsMenuControls.CreateButton(template, parent, "Restart", RestartGame));
         openSettingsButton = SettingsMenuControls.CreateButton(template, parent, "Settings", () => ShowSettings(true));
         originalButtons.Insert(originalButtons.Count - 1, openSettingsButton);
         pauseButtons = originalButtons.ToArray();
+        float top = pauseHeading != null ? pauseHeadingPosition.y - 70f : 135f; //-- start under the heading so they never overlap
         for (int i = 0; i < pauseButtons.Length; i++)
         {
-            PositionButton(pauseButtons[i], 161 - 56 * i);
+            PositionButton(pauseButtons[i], top - 52 * i);
         }
 
         TMP_Text headingTemplate = pauseHeading != null ? pauseHeading : template.GetComponentInChildren<TMP_Text>(true);

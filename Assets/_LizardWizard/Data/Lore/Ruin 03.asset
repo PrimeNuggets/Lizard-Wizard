@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 03
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'Magic is our word for it. We never learned what they called it on the other side.'
+  inscription: 'TERU: Wear a hat and the rain remembers you. ASHA: Then let it remember us kindly.'

@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 10
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'If the gates open again, send water through first.'
+  inscription: 'To whoever wears the last hat: the wells are not empty. They are waiting. Bring the water home.'

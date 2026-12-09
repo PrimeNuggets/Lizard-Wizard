@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Monolith 05
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'Leave a cup of water for the next traveler. We have lived this long by doing the same.'
+  inscription: 'If the gate opens again, send water through first. Let whatever waits know that we came in peace.'

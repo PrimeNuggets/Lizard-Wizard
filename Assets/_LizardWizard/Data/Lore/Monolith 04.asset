@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Monolith 04
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'The dragon burned the east tower because the bells woke it. We learned to tell time by the shade.'
+  inscription: 'Fifteen stones were raised to tell this story. Read them all, little one, and remember us.'

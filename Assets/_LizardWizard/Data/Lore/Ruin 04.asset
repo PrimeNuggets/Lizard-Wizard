@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 04
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'We found a red scale in the riverbed. It was still warm.'
+  inscription: 'Leave water at every stone you pass. Someone will come after you. The desert keeps no other record.'

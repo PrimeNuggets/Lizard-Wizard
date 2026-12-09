@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bde54e6429eb4f7884bc432bc4a1ab05, type: 3}
   m_Name: Ruin 05
   m_EditorClassIdentifier: Assembly-CSharp::LoreEntry
-  inscription: 'The first hat could boil a cup of water. It took three hats to put out the fire.'
+  inscription: 'VELK: We opened the gate a finger''s width. Something warm looked back. IMRI: Close it.'

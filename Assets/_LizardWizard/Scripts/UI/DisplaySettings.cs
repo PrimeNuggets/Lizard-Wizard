@@ -23,8 +23,8 @@ public class DisplaySettings
 
         //-- native res first, then common smaller ones with the same aspect ratio
         //-- Legion Go is 2560x1600 so the 16:10 ones are for that
-        Resolution desktopMode = Screen.currentResolution;
-        Vector2Int native = new Vector2Int(desktopMode.width, desktopMode.height);
+        //-- the monitor's real size, Screen.currentResolution can be an old window size unity saved
+        Vector2Int native = new Vector2Int(Display.main.systemWidth, Display.main.systemHeight);
         resolutions.Clear();
         resolutions.Add(native);
         AddResolution(native, 2560, 1600);
@@ -35,13 +35,19 @@ public class DisplaySettings
         AddResolution(native, 1280, 800);
         AddResolution(native, 1280, 720);
 
+        //-- there is no windowed option, so always go fullscreen. unity remembers the last window mode,
+        //-- so an old windowed run would keep opening windowed
+        //-- https://discussions.unity.com/t/playersettings-are-ignored-when-building-windowed-fullscreen/544229
+        Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+
         Vector2Int saved = new Vector2Int(PlayerPrefs.GetInt(WidthKey), PlayerPrefs.GetInt(HeightKey));
         //-- first launch on a handheld: 1920x1200 instead of the legion go's native 2560x1600. a lot less to draw,
         //-- still sharp on an 8.8" screen, and it can be changed in Settings. the legion go s is already 1920x1200
         //-- https://docs.unity.com/en-us/engine/6000.6/manual/cameras/resolution-scale/introduction
         if (saved.x == 0 && (HandheldSupport.IsSteamOS || HandheldSupport.IsLegionGo)) saved = new Vector2Int(1920, 1200);
+        //-- anything else (first launch on a pc) starts at the monitor's native res
         selectedResolution = Mathf.Max(0, resolutions.IndexOf(saved));
-        if (saved.x > 0 && saved.y > 0) ApplyResolution();
+        ApplyResolution();
     }
 
     private void AddResolution(Vector2Int native, int width, int height)
@@ -81,6 +87,6 @@ public class DisplaySettings
 
     private void ApplyResolution()
     {
-        Screen.SetResolution(Resolution.x, Resolution.y, Screen.fullScreenMode);
+        Screen.SetResolution(Resolution.x, Resolution.y, FullScreenMode.FullScreenWindow);
     }
 }
