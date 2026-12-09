@@ -12,6 +12,8 @@ public class DragonEncounter : MonoBehaviour
     [SerializeField, Tooltip("Shown when the dragon spots the player")] private DragonHealthUI healthBar;
     [SerializeField] private BoxCollider aggroZone;
     [SerializeField, Min(0.1f)] private float resetDelay = 10f;
+    [SerializeField, Tooltip("Song from the AudioManager music list that plays once the dragon spots the lizard")] private string fightMusic = "Boss";
+    [SerializeField, Tooltip("Song that comes back when the fight ends or the lizard leaves")] private string afterFightMusic = "Explore";
 
     [Header("Ground")]
     [SerializeField, Tooltip("Seconds between charges")] private float restTime = 4f;
@@ -79,6 +81,7 @@ public class DragonEncounter : MonoBehaviour
         {
             if (healthBar != null) healthBar.HideHealth();
             dragon.BeginDefeat();
+            PlayMusic(afterFightMusic);
             enabled = false;
             return;
         }
@@ -89,6 +92,7 @@ public class DragonEncounter : MonoBehaviour
             if (!TargetInZone() || Time.time - dragon.LastDetectionTime > 1f) return;
             spotted = true;
             timer = 0f;
+            PlayMusic(fightMusic);
             if (healthBar != null)
             {
                 var hp = dragon.entityData.health;
@@ -194,6 +198,12 @@ public class DragonEncounter : MonoBehaviour
             healthBar.UpdateHealth(maxHealth, maxHealth);
             healthBar.HideHealth();
         }
+        PlayMusic(afterFightMusic);
+    }
+
+    void PlayMusic(string song)
+    {
+        if (AudioManager.instance != null && !string.IsNullOrEmpty(song)) AudioManager.instance.PlayMusic(song);
     }
 
     bool ShouldFly()

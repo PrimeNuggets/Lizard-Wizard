@@ -50,11 +50,21 @@ MonoBehaviour:
   - name: Menu
     clip: {fileID: 8300000, guid: d174298267c792e468a2ca797fb4f878, type: 3}
   - name: Explore
-    clip: {fileID: 8300000, guid: f4de85731a819a1429c948d491ee51a1, type: 3}
+    clip: {fileID: 8300000, guid: e01b77950e94e774a93b2fcae7f9ff0e, type: 3}
+  - name: Explore
+    clip: {fileID: 8300000, guid: c9f43b9519830e54ab52562c33cc6dc5, type: 3}
+  - name: Explore
+    clip: {fileID: 8300000, guid: d53871f7c89deaf458217912dac301ee, type: 3}
+  - name: Explore
+    clip: {fileID: 8300000, guid: 29e2359dfd5719c48a526843cfe7cf90, type: 3}
+  - name: Explore
+    clip: {fileID: 8300000, guid: 6ca17ddc6523c0c4704b63abe95364ff, type: 3}
   - name: Combat
     clip: {fileID: 8300000, guid: d25f8f7e08ea76948c50545344d20789, type: 3}
   - name: Calm
     clip: {fileID: 8300000, guid: 6ca17ddc6523c0c4704b63abe95364ff, type: 3}
+  - name: Boss
+    clip: {fileID: 8300000, guid: f4de85731a819a1429c948d491ee51a1, type: 3}
   sfx:
   - name: WaterShot
     clip: {fileID: 8300000, guid: 921f268419737da400b5468690ece30d, type: 3}
