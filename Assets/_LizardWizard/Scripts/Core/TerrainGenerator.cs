@@ -60,6 +60,9 @@ public class TerrainGenerator : MonoBehaviour
         //propseedX = Random.Range(0f,100000f);
         //propseedY = Random.Range(0f,100000f);
         Terrain terrain = GetComponent<Terrain>();
+        //-- work on a copy so play mode never writes into the terrain asset
+        terrain.terrainData = Instantiate(terrain.terrainData);
+        if (TryGetComponent(out TerrainCollider terrainCollider)) terrainCollider.terrainData = terrain.terrainData;
         terrain.terrainData = GenerateTerrain(terrain.terrainData);
         //placeprops overrides:
         // for perlin patterns: Placeprops (prop, float minimum %chance of prop)
@@ -80,6 +83,8 @@ public class TerrainGenerator : MonoBehaviour
                     break;
             }
         }
+        //-- makes the smoothed ground actually show up
+        terrain.terrainData.SyncHeightmap();
         //PlaceProps(prop1, 75f);
 
     }
@@ -235,18 +240,24 @@ public class TerrainGenerator : MonoBehaviour
     }
     void SmoothArea(Vector3 center, int radius)
     {
-        Terrain terrain = GetComponent<Terrain>();
-        float[,] hills = terrain.terrainData.GetHeights(Mathf.RoundToInt(center.x) - 2 * radius, Mathf.RoundToInt(center.z) - 2 * radius, 4 * radius, 4 * radius);
-        for (int x = 0; x < 4 * radius; x++)
+        TerrainData data = GetComponent<Terrain>().terrainData;
+        int size = 4 * radius;
+        int res = data.heightmapResolution;
+        if (size >= res) return;
+        //-- stay inside the map so props near the edge don't break it
+        int x0 = Mathf.Clamp(Mathf.RoundToInt(center.x) - 2 * radius, 0, res - size);
+        int z0 = Mathf.Clamp(Mathf.RoundToInt(center.z) - 2 * radius, 0, res - size);
+        float[,] hills = data.GetHeights(x0, z0, size, size);
+        for (int x = 0; x < size; x++)
         {
-            for (int y = 0; y < 4 * radius; y++)
+            for (int y = 0; y < size; y++)
             {
                 hills[x, y] = Mathf.Lerp(hills[2 * radius, 2 * radius], hills[x, y], (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))) / (2 * radius));
 
                 // (hills[x, y] - center.y) * (1 - (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))));
             }
         }
-        terrain.terrainData.SetHeightsDelayLOD(Mathf.RoundToInt(center.x) - 2 * radius, Mathf.RoundToInt(center.z) - 2 * radius, hills);
+        data.SetHeightsDelayLOD(x0, z0, hills);
     }
 
 
