@@ -10,6 +10,7 @@ using static Entity;
 [RequireComponent(typeof(Aspect))]
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(WaterLevelPercentScore))]
+[RequireComponent(typeof(TrinketInventory))]
 [DisallowMultipleComponent]
 public class Player : MonoBehaviour
 {
@@ -91,14 +92,18 @@ public class Player : MonoBehaviour
             [SerializeField] private bool showDebug;
         #endregion
         //=========================================
+        #region Trinkets
+            private TrinketInventory trinketInventory;
+        #endregion
+        //=========================================
         [Header("Misc Data")]
         [SerializeField] private Transform mesh;
         [NonSerialized] public WaterLevelPercentScore waterLevel;
         [NonSerialized] public AttackData currentAttack;
+        private bool hadZeroHealth;
     //=========================================
         #region Trinket/Items
         //Ibrahim - Test to get trinkets working somehow
-        public List<TrinketList> trinkets = new List<TrinketList>();
         #endregion
     #endregion
 
@@ -172,6 +177,7 @@ public class Player : MonoBehaviour
         //adds trinket on start to test
         //WaterRegenTrinket testTrinket = new WaterRegenTrinket();
         //trinkets.Add(new TrinketList(testTrinket, testTrinket.GiveName()));
+        trinketInventory = GetComponent<TrinketInventory>();
         #endregion
     }
     // Update is called once per frame
@@ -241,6 +247,11 @@ public class Player : MonoBehaviour
         //=========================================================
         #region Entity Processing
             entityData?.BeginTick();
+            bool hasZeroHealth = entityData.health.GetCurrent() <= 0f;
+            if (hasZeroHealth && !hadZeroHealth && AudioManager.instance != null)
+                AudioManager.instance.PlaySFX("PlayerDeath");
+            hadZeroHealth = hasZeroHealth;
+
             trickBoostAppliedThisTick = false;
             bool jumpPressed = jumpRequested;
             jumpRequested = false;
@@ -372,7 +383,7 @@ public class Player : MonoBehaviour
 
         #region Trinket/Items
         //Ibrahim - Test to get trinkets working somehow
-        StartCoroutine(CallTrinketUpdate());
+        //StartCoroutine(CallTrinketUpdate());
         #endregion
     }
     void LateUpdate()
@@ -453,6 +464,25 @@ public class Player : MonoBehaviour
             Destroy(entityData);
         #endregion
     }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        TrinketPickup pickup = other.GetComponentInParent<TrinketPickup>();
+        if (pickup == null) return;
+
+        if (!pickup.collected) trinketInventory.AddToInventory(pickup.trinket);
+
+        pickup.collected = true;
+
+        Debug.Log(
+            $"Inventory object: {trinketInventory.gameObject.name}, " +
+            $"Slots: {trinketInventory.playerTrinkets.Count}, " +
+            $"Trinket: {pickup.trinket.name}, ",
+            trinketInventory
+        );
+
+        Destroy(pickup.gameObject);
+    }
     #region Movement Methods
         void OnCrouch()
         {
@@ -531,7 +561,7 @@ public class Player : MonoBehaviour
         void OnSpell(int slot)
         {
             if (slot >= spells.Length) return;
-            if (slot == 1 && spells[slot].CanActivate()) TutorialHints.Complete(TutorialStep.SteamDash);
+            if (slot == 0 && spells[slot].CanActivate()) TutorialHints.Complete(TutorialStep.SteamDash);
             currentAttack = spells[slot];
             spells[slot].CastSpellDown();
         }
@@ -592,7 +622,7 @@ public class Player : MonoBehaviour
 
     #region Trinket/Items
     //Ibrahim - Test to get trinkets working somehow
-    IEnumerator CallTrinketUpdate()
+    /*IEnumerator CallTrinketUpdate()
     {
         foreach (TrinketList i in trinkets)
         {
@@ -600,7 +630,7 @@ public class Player : MonoBehaviour
         }
         yield return new WaitForSeconds(5);
         StartCoroutine(CallTrinketUpdate());
-    }
+    }*/
     #endregion
     
 }

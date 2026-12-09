@@ -47,7 +47,7 @@ public class CactusFruit : MonoBehaviour
         {
             Entity target = player.entityData;
             target.water.Set(target.water.GetCurrent() + waterAmount);
-            if (AudioManager.instance != null) AudioManager.instance.PlaySFX("WaterSplash");
+            if (AudioManager.instance != null) AudioManager.instance.PlaySFX("FruitPickup");
             Destroy(gameObject);
             return;
         }

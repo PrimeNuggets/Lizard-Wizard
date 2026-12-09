@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 //-- the dragon's EnemyAI. this part opens/closes the weak spots and reacts when one gets hit
@@ -7,6 +8,7 @@ public class DragonBoss : EnemyAI
 {
     [Header("Weak Spots")]
     [SerializeField, Tooltip("Seconds it reels back after a weak spot hit. It can't start charging again until this is over")] private float recoilTime = 1.5f;
+    [SerializeField] private Material tearMaterial;
 
     [Header("Facing")]
     [SerializeField, Tooltip("Degrees per second it turns toward the lizard once it's noticed it. Slow on purpose, it's not taking the lizard seriously")] private float turnSpeed = 45f;
@@ -14,6 +16,7 @@ public class DragonBoss : EnemyAI
     private WeakSpot[] weakSpots;
     private DragonVisual visual;
     private float recoilEndTime;
+    private bool defeated;
 
     //-- the state machine can listen to this to decide what to do after getting hit
     public event Action<WeakSpot> WeakSpotHit;
@@ -21,6 +24,7 @@ public class DragonBoss : EnemyAI
     public bool IsCharging { get; private set; }
     public bool WingsActive { get; private set; }
     public bool IsRecoiling => Time.time < recoilEndTime;
+    protected override bool UsesGroundAI => false;
 
     //-- EnemyAI already has a Start, making another one here would skip all of its setup
     void Awake()
@@ -30,6 +34,14 @@ public class DragonBoss : EnemyAI
 
         //-- wings only show up once it starts flying
         SetWingsActive(false);
+
+        foreach (var spot in weakSpots)
+        {
+            if (spot.Type != WeakSpotType.Mouth) continue;
+            WorldHintFloater.Attach(spot.gameObject, null, "Jump and land on its head!",
+                maxRange: 27f, offset: 0.7f, visibleWhen: () => IsCharging && spot.Exposed);
+            break;
+        }
     }
 
     //-- Entity only turns the model toward where it's moving, and the dragon doesn't walk around,
@@ -53,6 +65,72 @@ public class DragonBoss : EnemyAI
     protected override void OnPlayerDetected()
     {
         //-- PlayerDetected already saves the lizard as Target, the boss state machine picks what to do with it
+    }
+
+    protected override void OnDefeated() => BeginDefeat();
+
+    internal void BeginDefeat()
+    {
+        if (defeated) return;
+        defeated = true;
+
+        SetCharging(false);
+        SetWingsActive(false);
+        if (TryGetComponent(out DragonNavigation navigation)) navigation.enabled = false;
+        if (TryGetComponent(out VisionSensor vision)) vision.enabled = false;
+        if (TryGetComponent(out HearingSensor hearing)) hearing.enabled = false;
+        var fireballs = GetComponentInChildren<FireballSpawner>(true);
+        if (fireballs != null)
+        {
+            fireballs.enabled = false;
+            fireballs.ClearFireballs();
+        }
+
+        foreach (var hitbox in GetComponentsInChildren<Collider>())
+            hitbox.enabled = false;
+        foreach (var hint in GetComponentsInChildren<WorldHintFloater>())
+            hint.enabled = false;
+
+        enabled = false;
+        if (AudioManager.instance != null) AudioManager.instance.PlaySFX("DragonDefeated");
+        StartCoroutine(Collapse());
+    }
+
+    private IEnumerator Collapse()
+    {
+        if (visual != null) visual.PlayFlinch();
+        yield return new WaitForSeconds(0.15f);
+
+        if (entityData.animator != null) entityData.animator.enabled = false;
+        Transform model = entityData.visualRoot;
+        Vector3 start = transform.position;
+        Vector3 end = start;
+        if (Physics.Raycast(start + Vector3.up * 0.1f, Vector3.down, out RaycastHit ground,
+            100f, entityData.groundLayer, QueryTriggerInteraction.Ignore))
+        {
+            end.y = Mathf.Min(start.y, ground.point.y);
+        }
+
+        Quaternion upright = model.localRotation;
+        Quaternion fallen = upright * Quaternion.Euler(0f, 0f, 76f);
+        Vector3 modelStart = model.localPosition;
+        Vector3 modelFallen = modelStart + Vector3.up * 0.8f;
+        float duration = Mathf.Clamp(Mathf.Sqrt((start.y - end.y) / 6f), 0.75f, 1.5f);
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
+        {
+            float progress = elapsed / duration;
+            float rollProgress = Mathf.SmoothStep(0f, 1f, progress);
+            transform.position = Vector3.Lerp(start, end, progress * progress);
+            model.localRotation = Quaternion.Slerp(upright, fallen, rollProgress);
+            model.localPosition = Vector3.Lerp(modelStart, modelFallen, rollProgress);
+            yield return null;
+        }
+
+        transform.position = end;
+        model.localRotation = fallen;
+        model.localPosition = modelFallen;
+        yield return new WaitForSeconds(0.65f);
+        Destroy(gameObject);
     }
 
     //-- mouth is only open (and worth extra damage) while it's charging the fire breath
@@ -81,11 +159,35 @@ public class DragonBoss : EnemyAI
 
     public void OnWeakSpotHit(WeakSpot spot)
     {
+        DragonWaterDrop.Spawn(spot.GetComponent<Collider>().bounds.center, entityData.groundLayer, tearMaterial);
         InterruptAttack();
         recoilEndTime = Time.time + recoilTime;
 
         if (visual != null) visual.PlayFlinch();
         WeakSpotHit?.Invoke(spot);
+    }
+
+    public void ResetFight(Vector3 position, Quaternion rotation)
+    {
+        var controller = entityData.entChar;
+        controller.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        controller.enabled = true;
+
+        entityData.Disable();
+        entityData.health.Set(entityData.health.GetMax());
+        entityData.water.Set(entityData.water.GetMax() * 0.5f);
+        entityData.velocity = entityData.momentum = entityData.storedMomentum = Vector3.zero;
+        entityData.SetStateType('S', true);
+        entityData.SetMoveType('I');
+        entityData.animator.Rebind();
+        entityData.SetAttackFacing(transform.forward);
+        entityData.attackFacingLocked = false;
+        ResetEncounterAI();
+        recoilEndTime = 0f;
+        SetCharging(false);
+        SetWingsActive(false);
+        enabled = true;
     }
 
     //-- cancels whatever it was winding up (stomping the head makes the breath blow up in its mouth)

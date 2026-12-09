@@ -66,6 +66,7 @@ public class WaterLevelPercentScore : MonoBehaviour
     private float WaterNearEmptyValue = 1f;
     public bool IsRegenWater = false;
     private bool IsNearWaterSource = false; //for water regen sources that exist on the map (excluding trinket effects)
+    private bool playedRechargeSound;
     private float oasisHintTime;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void StartScoring(Entity entityTemplate) //Replacing the start method & using player entity data to remove the need for multiple initializations - Xavier
@@ -177,7 +178,13 @@ public class WaterLevelPercentScore : MonoBehaviour
         if (IsNearWaterSource == true)
         {
             //if player is moving
-            SetWater(Water() + (WaterRestRegenAmount * Time.deltaTime));
+            float previousWater = Water();
+            SetWater(previousWater + (WaterRestRegenAmount * Time.deltaTime));
+            if (!playedRechargeSound && Water() > previousWater && AudioManager.instance != null)
+            {
+                AudioManager.instance.PlaySFX("WaterRecharge");
+                playedRechargeSound = true;
+            }
             WaterMeter.fillAmount = Water() / MaxWaterLevel;
         }
         else
@@ -248,6 +255,7 @@ public class WaterLevelPercentScore : MonoBehaviour
         {
             //IsRegenWater = false;
             IsNearWaterSource = false;
+            playedRechargeSound = false;
         }
     }
 
@@ -282,14 +290,22 @@ public class WaterLevelPercentScore : MonoBehaviour
         HeartFrailIcon.gameObject.SetActive(true);
         //IsInvulnerable = true;
         //StartCoroutine(HeartIconDisplayTimer(12f));
-        IsHeartShieldBroken = entityData.health.GetCurrent() <= 0f;
+        //IsHeartShieldBroken = entityData.health.GetCurrent() <= 0f;
+        IsHeartShieldBroken = true;
     }
 
     public void DisplayGraphic(float time)
     {
+        if (entityData.health.GetCurrent() > 0f && AudioManager.instance != null)
+        {
+            AudioManager.instance.PlaySFX("PlayerHit");
+            if (UnityEngine.Random.value < 0.2f)
+                AudioManager.instance.PlaySFX("PlayerHurtCry");
+        }
+
         if (Water() > WaterNearEmptyValue) DisplayShield();
         if (Water() <= 0 && !IsHeartShieldBroken) DisplayHealth();
-        if (Water() <= 0 && IsHeartShieldBroken) DisplayEmptyHealth();
+        if (Water() <= 0 && entityData.health.GetCurrent() <= 0f) DisplayEmptyHealth();
         DisplayDamagedHealth();
         StartCoroutine(HeartIconDisplayTimer(time / 60f));
     }

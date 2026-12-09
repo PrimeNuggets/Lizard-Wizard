@@ -10,9 +10,11 @@ public class InventoryDisplay : MonoBehaviour
 {
     public TrinketInventory inventory;
 
+    private InputAction toggleInput;
+
     [SerializeField] private GameObject slotPrefab;
     [SerializeField] private GameObject inventoryPanel;
-    private bool inventoryVisible = true;
+    private bool inventoryVisible = false;
 
     public int StartingX;
     public int StartingY;
@@ -23,6 +25,13 @@ public class InventoryDisplay : MonoBehaviour
     public int columnNumber = 4;
 
     private readonly List<GameObject> displayedSlots = new List<GameObject>();
+
+    void Awake()
+    {
+        var input = inventory.gameObject.GetComponent<UnityEngine.InputSystem.PlayerInput>();
+        inventoryVisible = inventoryPanel.activeSelf;
+        //toggleInput = input.actions.FindAction("Player/")
+    }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void OnEnable()
@@ -41,11 +50,16 @@ public class InventoryDisplay : MonoBehaviour
 
     private void Update()
     {
-        if(Keyboard.current.fKey.wasPressedThisFrame)
+        /*if(Keyboard.current.fKey.wasPressedThisFrame)
         {
-            inventoryVisible = !inventoryVisible;
-            RefreshPanelVisibility();
-        }
+            Toggle();
+        }*/
+    }
+
+    public void Toggle()
+    {
+        inventoryVisible = !inventoryVisible;
+        RefreshPanelVisibility();
     }
     
     private void RefreshPanelVisibility()

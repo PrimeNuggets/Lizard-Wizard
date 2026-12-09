@@ -28,6 +28,7 @@ public class SpellData : AttackData, ISpell
     public float dropLifeTime = 0.6f;
     public FireAttachment fireAttachment;
     public LayerMask aimMask;
+    [LabelOverride("Projectile On-Hit Sound")] public string projHitSnd;
     [NonSerialized] public GameObject root;
     [NonSerialized] public Entity rootData;
     [NonSerialized] public Transform aimPoint;

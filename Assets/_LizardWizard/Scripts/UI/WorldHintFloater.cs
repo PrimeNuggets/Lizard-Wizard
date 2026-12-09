@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,6 +8,8 @@ using UnityEngine.UI;
 //-- https://docs.unity3d.com/ScriptReference/Bounds.Encapsulate.html
 public class WorldHintFloater : MonoBehaviour
 {
+    private const float ReactionDuration = 1f;
+
     [SerializeField] private TutorialStep step;
     [SerializeField] private string label = "Shoot";
     [SerializeField] private string inputActionName = "";
@@ -26,15 +29,26 @@ public class WorldHintFloater : MonoBehaviour
     private float alpha;
     private float finishTimer;
     private bool finishing;
+    private bool tracksTutorial = true;
+    private Func<bool> visibleWhen;
+    private bool isReaction;
+    private float reactionUntil;
+    private Color labelColor = Color.white;
 
-    public static WorldHintFloater Attach(GameObject target, TutorialStep step, string label,
-        string actionName = "", Sprite icon = null, float maxRange = 22f, float offset = 0.7f)
+    public static WorldHintFloater Attach(GameObject target, TutorialStep? step, string label,
+        string actionName = "", Sprite icon = null, float maxRange = 22f, float offset = 0.7f,
+        Func<bool> visibleWhen = null)
     {
-        if (target == null || TutorialHints.IsDone(step)) return null;
-        if (target.TryGetComponent(out WorldHintFloater existing)) return existing;
+        if (target == null || (step.HasValue && TutorialHints.IsDone(step.Value))) return null;
+        foreach (var existing in target.GetComponents<WorldHintFloater>())
+        {
+            if (!existing.isReaction) return existing;
+        }
 
         var f = target.AddComponent<WorldHintFloater>();
-        f.step = step;
+        f.step = step.GetValueOrDefault();
+        f.tracksTutorial = step.HasValue;
+        f.visibleWhen = visibleWhen;
         f.label = label;
         f.inputActionName = actionName;
         f.icon = icon;
@@ -43,9 +57,33 @@ public class WorldHintFloater : MonoBehaviour
         return f;
     }
 
+    public static WorldHintFloater AttachReaction(GameObject target)
+    {
+        var floater = target.AddComponent<WorldHintFloater>();
+        floater.isReaction = true;
+        floater.tracksTutorial = false;
+        floater.maxRange = 30f;
+        floater.offset = 1.8f;
+        return floater;
+    }
+
+    public void PlayReaction(string symbol, Color color)
+    {
+        if (label == symbol && Time.time < reactionUntil) return;
+
+        label = symbol;
+        labelColor = color;
+        reactionUntil = Time.time + ReactionDuration;
+        if (text != null)
+        {
+            text.text = label;
+            text.color = labelColor;
+        }
+    }
+
     private void Start()
     {
-        if (TutorialHints.IsDone(step)) { Destroy(this); return; }
+        if (tracksTutorial && TutorialHints.IsDone(step)) { Destroy(this); return; }
 
         player = FindAnyObjectByType<Player>();
         playerInput = player != null ? player.GetComponent<PlayerInput>() : null;
@@ -56,7 +94,7 @@ public class WorldHintFloater : MonoBehaviour
         boundsCollider = GetComponent<Collider>();
 
         BuildCanvas();
-        TutorialHints.OnCompleted += OnStepDone;
+        if (tracksTutorial) TutorialHints.OnCompleted += OnStepDone;
     }
 
     private void OnDisable() { if (canvasTransform != null) canvasTransform.gameObject.SetActive(false); }
@@ -90,7 +128,10 @@ public class WorldHintFloater : MonoBehaviour
             return;
         }
 
-        alpha = Mathf.MoveTowards(alpha, ShouldShow() ? 1f : 0f, Time.deltaTime * 6f);
+        bool shouldShow = ShouldShow();
+        alpha = isReaction
+            ? (shouldShow ? Mathf.Clamp01((reactionUntil - Time.time) / 0.15f) : 0f)
+            : Mathf.MoveTowards(alpha, shouldShow ? 1f : 0f, Time.deltaTime * 6f);
         group.alpha = alpha;
         bool visible = alpha > 0.01f;
         if (canvasTransform.gameObject.activeSelf != visible) canvasTransform.gameObject.SetActive(visible);
@@ -104,7 +145,8 @@ public class WorldHintFloater : MonoBehaviour
 
     private bool ShouldShow()
     {
-        if (Dialogue.inDialogue || Time.timeScale == 0f) return false;
+        if (Dialogue.inDialogue || Time.timeScale == 0f || (visibleWhen != null && !visibleWhen())) return false;
+        if (isReaction && Time.time >= reactionUntil) return false;
         Vector3 center = TryGetBounds(out Bounds b) ? b.center : transform.position;
         return Vector3.Distance(player.transform.position, center) <= maxRange;
     }
@@ -117,7 +159,14 @@ public class WorldHintFloater : MonoBehaviour
             : transform.position + Vector3.up * offset;
 
         pos += cam.transform.up * (Mathf.Sin(Time.time * Mathf.PI) * 0.1f);
-        canvasTransform.SetPositionAndRotation(pos, cam.transform.rotation);
+        Quaternion rotation = cam.transform.rotation;
+        if (isReaction)
+        {
+            float elapsed = ReactionDuration - (reactionUntil - Time.time);
+            float wobble = 16f * Mathf.Sin(elapsed * 20f) * Mathf.Clamp01(1f - elapsed * 2.5f);
+            rotation *= Quaternion.Euler(0f, 0f, wobble);
+        }
+        canvasTransform.SetPositionAndRotation(pos, rotation);
     }
 
     //-- combine all child mesh bounds so multi-part models like the spider dont clip the bubble
@@ -142,7 +191,7 @@ public class WorldHintFloater : MonoBehaviour
     private void BuildCanvas()
     {
         //-- unparented so scaled props (like 100x fbx) dont distort the bubble
-        var go = new GameObject($"HintFloater_{name}", typeof(RectTransform));
+        var go = new GameObject(isReaction ? $"ReactionFloater_{name}" : $"HintFloater_{name}", typeof(RectTransform));
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
@@ -186,9 +235,9 @@ public class WorldHintFloater : MonoBehaviour
         textGo.transform.SetParent(pill.transform, false);
         text = textGo.GetComponent<TextMeshProUGUI>();
         text.text = label;
-        text.fontSize = 22f;
+        text.fontSize = isReaction ? 34f : 22f;
         text.fontStyle = FontStyles.Bold;
-        text.color = Color.white;
+        text.color = labelColor;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.raycastTarget = false;
 

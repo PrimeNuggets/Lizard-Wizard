@@ -5,7 +5,7 @@ using UnityEngine;
 public class Projectiles : MonoBehaviour
 {
     [NonSerialized] public GameObject root;
-    [NonSerialized] public AttackData data;
+    [NonSerialized] public SpellData data;
     [NonSerialized] public Vector3 velocity;
     public Vector3 fireOffset;
     private float traveled;
@@ -68,7 +68,7 @@ public class Projectiles : MonoBehaviour
         bool entityHit = collision.gameObject.GetComponent<EnemyAI>() != null;
         entityHit |= collision.gameObject.GetComponent<Player>() != null;
         entityHit |= collision.gameObject.GetComponent<NPC>() != null;
-        if (AudioManager.instance != null) AudioManager.instance.PlaySFX("WaterSplash"); //-- hit sound
+        if (AudioManager.instance != null) AudioManager.instance.PlaySFX(data.projHitSnd); //-- hit sound
         if ((data.type == AttackData.AttackType.OneHit && entityHit) || !entityHit) Destroy(gameObject);
     }
 }

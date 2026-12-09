@@ -671,7 +671,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 40
+  orthographic size: 50
   m_Depth: 2
   m_CullingMask:
     serializedVersion: 2
@@ -745,6 +745,7 @@ GameObject:
   - component: {fileID: 6433813271954513251}
   - component: {fileID: 6676226969895517658}
   - component: {fileID: 2309034614299963382}
+  - component: {fileID: 3787648898051902865}
   - component: {fileID: 1015099657600050311}
   - component: {fileID: 6188666030728164474}
   - component: {fileID: 4758410650257725370}
@@ -916,6 +917,22 @@ MonoBehaviour:
   showDebug: 0
   mesh: {fileID: 863690504387952358}
   trinkets: []
+--- !u!114 &3787648898051902865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2357876532559851445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6cdb2f8c6bf8484582b39b10434c71f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrinketInventory
+  playerTrinkets: []
+  onInventoryChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1015099657600050311
 MonoBehaviour:
   m_ObjectHideFlags: 0

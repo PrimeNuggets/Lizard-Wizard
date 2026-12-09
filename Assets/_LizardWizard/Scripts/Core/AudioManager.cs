@@ -48,8 +48,10 @@ public class AudioManager : MonoBehaviour
         musicSource.loop = true;
     }
 
-    void Start()
+    IEnumerator Start()
     {
+        if (BootSplash.HasBootMusic)
+            yield return new WaitUntil(() => !BootSplash.HasBootMusic);
         if (startMusic != "") PlayMusic(startMusic);
     }
 

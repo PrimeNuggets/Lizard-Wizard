@@ -1,30 +1,31 @@
 using UnityEngine;
 
-//-- sandbox only, stands in for Viv's boss state machine so we can play all our parts together
-//-- after it spots the lizard it charges every few seconds. at half health it flies Diego's path shooting Viv's
-//-- fireballs, lands on a pillar, then goes back up every few charges
-public class DragonWeakSpotTester : MonoBehaviour
+//-- runs the dragon fight in the arena. after it spots the lizard it charges every few seconds. at half health it flies
+//-- Diego's path shooting Viv's fireballs, lands on a pillar, then goes back up every few charges
+public class DragonEncounter : MonoBehaviour
 {
     private enum Phase { Ground, Climbing, Flying, ToPillar, Landing }
 
     [SerializeField] private DragonBoss dragon;
     [SerializeField] private DragonNavigation flight;
     [SerializeField] private FireballSpawner fireballs;
-    [SerializeField, Tooltip("Diego's boss health bar. Hidden until the dragon spots the lizard")] private DragonHealthUI healthBar;
+    [SerializeField, Tooltip("Shown when the dragon spots the player")] private DragonHealthUI healthBar;
+    [SerializeField] private BoxCollider aggroZone;
+    [SerializeField, Min(0.1f)] private float resetDelay = 10f;
 
     [Header("Ground")]
     [SerializeField, Tooltip("Seconds between charges")] private float restTime = 4f;
-    [SerializeField, Tooltip("How long the mouth stays open if nobody stomps it")] private float chargeTime = 3f;
+    [SerializeField, Tooltip("Seconds the mouth stays open")] private float chargeTime = 3f;
 
     [Header("Air")]
-    [SerializeField, Range(0f, 1f), Tooltip("Takes off for the first time once its health drops to this much")] private float flyBelowHealth = 0.5f;
-    [SerializeField, Tooltip("After the first flight, charges on the ground before it goes back up")] private int chargesBetweenFlights = 2;
-    [SerializeField, Tooltip("How high it climbs before starting the path. Keep it at the waypoints' height so it doesn't climb again on the way to the first one")] private float flyHeight = 13f;
-    [SerializeField, Tooltip("Meters per second going straight up or down")] private float climbSpeed = 4f;
+    [SerializeField, Range(0f, 1f), Tooltip("Health fraction for the first takeoff")] private float flyBelowHealth = 0.5f;
+    [SerializeField, Tooltip("Ground charges between flights")] private int chargesBetweenFlights = 2;
+    [SerializeField, Tooltip("Height above the arena floor. Match the waypoints")] private float flyHeight = 13f;
+    [SerializeField, Tooltip("Climb and descent speed")] private float climbSpeed = 4f;
     [SerializeField, Tooltip("Seconds it follows the path before landing")] private float flightTime = 24f;
 
     [Header("Landing")]
-    [SerializeField, Tooltip("Parent of the arena pillars. It lands on the closest one that still has its cap, the broken ones are too small")] private Transform pillars;
+    [SerializeField, Tooltip("Parent of the landing pillars")] private Transform pillars;
     [SerializeField, Tooltip("Meters per second flying over to the pillar")] private float toPillarSpeed = 6f;
     [SerializeField, Tooltip("Degrees per second it turns toward the pillar")] private float toPillarTurnSpeed = 120f;
 
@@ -36,6 +37,9 @@ public class DragonWeakSpotTester : MonoBehaviour
     private Vector3 pillarSpot;
     private bool spotted;
     private bool hasFlown;
+    private float timeOutside;
+    private Vector3 spawnPosition;
+    private Quaternion spawnRotation;
 
     void OnEnable()
     {
@@ -51,13 +55,56 @@ public class DragonWeakSpotTester : MonoBehaviour
     {
         if (fireballs != null) fireballs.enabled = false;
         if (healthBar != null) healthBar.HideHealth();
+        if (dragon == null) return;
+        spawnPosition = dragon.transform.position;
+        spawnRotation = dragon.transform.rotation;
         //-- flight height is from the arena floor, not from whatever pillar it took off from
-        if (dragon != null) floorY = dragon.transform.position.y;
+        floorY = spawnPosition.y;
     }
 
     void Update()
     {
-        if (dragon == null) return;
+        if (dragon == null)
+        {
+            if (healthBar != null) healthBar.HideHealth();
+            enabled = false;
+            return;
+        }
+        if (dragon.entityData == null) return;
+        if (dragon.entityData.health.GetCurrent() <= 0f)
+        {
+            if (healthBar != null) healthBar.HideHealth();
+            dragon.BeginDefeat();
+            enabled = false;
+            return;
+        }
+
+        if (!spotted)
+        {
+            //-- the vision/hearing sensors set Target when they pick up the lizard (getting hit does too)
+            if (!TargetInZone() || Time.time - dragon.LastDetectionTime > 1f) return;
+            spotted = true;
+            timer = 0f;
+            if (healthBar != null)
+            {
+                var hp = dragon.entityData.health;
+                healthBar.UpdateHealth(hp.GetCurrent(), hp.GetMax());
+                healthBar.ShowHealth();
+            }
+        }
+        else if (TargetInZone())
+        {
+            timeOutside = 0f;
+        }
+        else
+        {
+            timeOutside += Time.deltaTime;
+            if (timeOutside >= resetDelay)
+            {
+                ResetFight();
+                return;
+            }
+        }
 
         timer += Time.deltaTime;
         switch (phase)
@@ -87,16 +134,6 @@ public class DragonWeakSpotTester : MonoBehaviour
 
     void UpdateGround()
     {
-        if (!spotted)
-        {
-            //-- the vision/hearing sensors set Target when they pick up the lizard (getting hit does too)
-            if (dragon.Target == null) return;
-
-            spotted = true;
-            timer = 0f;
-            if (healthBar != null) healthBar.ShowHealth();
-        }
-
         if (dragon.IsCharging)
         {
             //-- nobody interrupted it, just close back up. the actual breath attack would go off here
@@ -108,6 +145,43 @@ public class DragonWeakSpotTester : MonoBehaviour
         {
             dragon.SetCharging(true);
             timer = 0f;
+        }
+    }
+
+    private bool TargetInZone()
+    {
+        if (dragon.Target == null) return false;
+        Vector3 position = dragon.Target.transform.position;
+        if (aggroZone == null)
+            return (position - spawnPosition).sqrMagnitude <= 30f * 30f;
+
+        Vector3 offset = aggroZone.transform.InverseTransformPoint(position) - aggroZone.center;
+        Vector3 halfSize = aggroZone.size * 0.5f;
+        return Mathf.Abs(offset.x) <= halfSize.x && Mathf.Abs(offset.y) <= halfSize.y
+            && Mathf.Abs(offset.z) <= halfSize.z;
+    }
+
+    private void ResetFight()
+    {
+        phase = Phase.Ground;
+        spotted = false;
+        hasFlown = false;
+        charges = 0;
+        timer = 0f;
+        timeOutside = 0f;
+
+        if (flight != null) flight.FlyInPlace();
+        if (fireballs != null)
+        {
+            fireballs.enabled = false;
+            fireballs.ClearFireballs();
+        }
+        dragon.ResetFight(spawnPosition, spawnRotation);
+        if (healthBar != null)
+        {
+            float maxHealth = dragon.entityData.health.GetMax();
+            healthBar.UpdateHealth(maxHealth, maxHealth);
+            healthBar.HideHealth();
         }
     }
 
