@@ -34,6 +34,7 @@ public class TrinketInventory : MonoBehaviour
     }
     void FixedUpdate()
     {
+        //Passive Trinkets
         foreach (var slot in playerTrinkets)
         {
             switch (slot.Trinket.internalName)
@@ -47,6 +48,21 @@ public class TrinketInventory : MonoBehaviour
                     break;
             }
         }
+    }
+    public float SpellCostTrinkets(SpellData spell)
+    {
+        var ret = spell.SpellCost;
+        //Passive Trinkets
+        foreach (var slot in playerTrinkets)
+        {
+            switch (slot.Trinket.internalName)
+            {
+                case "dragon_scale":
+                    if (spell.GetElement() == ISpell.Elements.Steam) ret = spell.SpellCost * 0.5f;
+                    break;
+            }
+        }
+        return ret;
     }
 }
 

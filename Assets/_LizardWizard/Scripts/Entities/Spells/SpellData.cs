@@ -13,6 +13,7 @@ public class SpellData : AttackData, ISpell
         Head,
     }
     [SerializeField] private float cost;
+    public float SpellCost => cost;
     [SerializeField] private ISpell.Elements element;
     [Tooltip("Shows up in the spell slot on the hud")] public Sprite icon;
     [NonSerialized] public float chargeTime;
@@ -51,7 +52,15 @@ public class SpellData : AttackData, ISpell
     }
     public bool CanActivate()
     {
-        return !IsOnCooldown() && rootData.water.GetCurrent() >= cost;
+        return !IsOnCooldown() && rootData.water.GetCurrent() >= GetCost();
+    }
+
+    float GetCost()
+    {
+        var _cost = cost;
+        var player = root.GetComponent<Player>();
+        if (player != null) _cost = player.trinketInventory.SpellCostTrinkets(this);
+        return _cost;
     }
 
     public void SetElement(ISpell.Elements elmnt)
@@ -63,7 +72,7 @@ public class SpellData : AttackData, ISpell
         if (!CanActivate() || charging) return;
         chargeTime = 0f;
         charging = true;
-        rootData.water.Set(rootData.water.GetCurrent() - cost);
+        rootData.water.Set(rootData.water.GetCurrent() - GetCost());
     }
     public void CastSpellTick(float dt)
     {

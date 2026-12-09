@@ -1363,7 +1363,15 @@ MonoBehaviour:
   - key: 6
     value:
       maxTime: 15
-  lootTables: []
+  lootTables:
+  - items:
+    - trinket: {fileID: 11400000, guid: a5fd667a0e63add489a53ba90be0654e, type: 2}
+      weight: 100
+      min: 1
+      max: 1
+      disabled: 0
+    rolls: 1
+    bonusRolls: 0
   mesh: {fileID: 5722979553404678108}
   minimapIcon: {fileID: 4318471364748095800}
   recoilTime: 1.5

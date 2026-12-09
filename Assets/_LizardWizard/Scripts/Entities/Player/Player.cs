@@ -94,7 +94,7 @@ public class Player : MonoBehaviour
         #endregion
         //=========================================
         #region Trinkets
-            private TrinketInventory trinketInventory;
+            public TrinketInventory trinketInventory;
         #endregion
         //=========================================
         [Header("Misc Data")]
