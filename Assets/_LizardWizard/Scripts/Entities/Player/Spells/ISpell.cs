@@ -8,6 +8,8 @@ public interface ISpell
         Water,
         Ice,
         Steam,
+        //Enemy Elements
+        Fire,
     }
     Elements GetElement();
     void SetElement(Elements setTo);

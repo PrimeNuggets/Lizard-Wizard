@@ -61,5 +61,6 @@ public class FireballSpawner : MonoBehaviour
         projectile.data = Instantiate(fireballAttack);
         //-- fireballSwarming already gets rid of it after its own lifetime
         projectile.lifeTime = float.PositiveInfinity;
+        projectile.externallyMoved = true;
     }
 }

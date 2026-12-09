@@ -32,6 +32,12 @@ public class SpellData : AttackData, ISpell
     [NonSerialized] public GameObject root;
     [NonSerialized] public Entity rootData;
     [NonSerialized] public Transform aimPoint;
+    [Header("Aim Assist")]
+    [LabelOverride("Enable?")] public bool aimAssist;
+    [Min(0f)] public float assistRadius = 2f;
+    [Range(0f, 90f)] public float assistAngle = 15f;
+    [Min(0f), Tooltip("Degrees per Second")] public float assistTurnSpeed = 35f;
+    public LayerMask assistBlockers;
     private bool charging;
     private float cooldownRemaining;
 

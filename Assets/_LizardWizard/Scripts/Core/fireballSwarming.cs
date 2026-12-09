@@ -24,6 +24,7 @@ public class fireballSwarming : MonoBehaviour
     private Vector3 repulsionVec;
 
     public float lifetime;
+    private Projectiles projectile;
 
     void OnEnable() => active.Add(this);
     void OnDisable() => active.Remove(this);
@@ -35,6 +36,7 @@ public class fireballSwarming : MonoBehaviour
         characterController = gameObject.GetComponent<CharacterController>();
         targetTransform = GameObject.FindGameObjectsWithTag("Player")[0].transform;
         targetController = targetTransform.GetComponent<CharacterController>();
+        projectile = GetComponent<Projectiles>();
 
         //-- the spawner points them in random directions, bend that toward the lizard so they fan out and then come in
         Vector3 toTarget = AimPoint() - transform.position;
@@ -57,10 +59,18 @@ public class fireballSwarming : MonoBehaviour
         }
         repulsionVec = Vector3.ClampMagnitude(repulsionVec, maxRepulsion);
 
+
         Vector3 toTarget = AimPoint() - transform.position;
         if (toTarget.sqrMagnitude > 0.01f)
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toTarget), turnspeed * Time.deltaTime);
-        characterController.Move((repulsionVec + (transform.forward * speed)) * Time.deltaTime);
+        Vector3 flightVel = transform.forward * speed;
+        if (projectile != null && projectile.enabled)
+        {
+            flightVel = projectile.GetAssistedVel(flightVel, Time.deltaTime); //Uses aim assist
+        }
+        Vector3 movementVel = flightVel + repulsionVec;
+        if (projectile != null) projectile.velocity = movementVel;
+        characterController.Move(movementVel * Time.deltaTime);
 
         lifetime -= Time.deltaTime;
         if (lifetime < 0f) Pop();
