@@ -1,6 +1,6 @@
 # Lizard Wizard
 
-A 3D puzzle-platformer / rescue game developed as our capstone project.
+A 3D puzzle-platformer / rescue game developed by Sidequest Works as our capstone project.
 
 Lizard Wizard is a very smooth balance of relaxing sliding and momentum-based movement. A whimsical 3D puzzle-platformer where you build speed across the dunes, carry your inertia through jumps and obstacles, choose your route carefully, and deliver water to thirsty critters before you run out. Or they perish of thirst.
 
@@ -11,6 +11,10 @@ Lizard Wizard is a very smooth balance of relaxing sliding and momentum-based mo
 - Xavier McIntosh
 - Diego Santiago-Rodriguez
 - Georgi Tsvetanski
+
+## Music
+
+The game uses tracks from [Songs and Tokens by Sara Garrard](https://sonatina.itch.io/songs-and-tokens) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game loops and crossfades the original recordings during playback.
 
 ## Project Setup
 

@@ -800,6 +800,7 @@ MonoBehaviour:
   PauseMenu: {fileID: 2009351221}
   PauseOverlay: {fileID: 0}
   assistedCritters: {fileID: 198332525}
+  dyslexiaFont: {fileID: 11400000, guid: 0d39ce630c709524fb89416f2d828c3b, type: 2}
 --- !u!114 &226893736
 MonoBehaviour:
   m_ObjectHideFlags: 0
