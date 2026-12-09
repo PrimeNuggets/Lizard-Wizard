@@ -52,7 +52,7 @@ public class TerrainGenerator : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        centerOfMap = new Vector3(width/2f, depth/2f, height/2f);
+        centerOfMap = new Vector3(width / 2f, depth / 2f, height / 2f);
         PropParent = new GameObject("PropParent");
         //uncomment this for randomization
         //seedX = Random.Range(0f,100000f);
@@ -60,11 +60,14 @@ public class TerrainGenerator : MonoBehaviour
         //propseedX = Random.Range(0f,100000f);
         //propseedY = Random.Range(0f,100000f);
         Terrain terrain = GetComponent<Terrain>();
+        //-- work on a copy so play mode never writes into the terrain asset
+        terrain.terrainData = Instantiate(terrain.terrainData);
+        if (TryGetComponent(out TerrainCollider terrainCollider)) terrainCollider.terrainData = terrain.terrainData;
         terrain.terrainData = GenerateTerrain(terrain.terrainData);
         //placeprops overrides:
-            // for perlin patterns: Placeprops (prop, float minimum %chance of prop)
-            // for scattering: Placeprops (prop, float lower bound of prop chance, float upper bound of propchance)
-            // for radius based random placements: PlaceProps(GameObject prop, float RadiusFromOther, float spawnRadius, Vector2 spawncenter, int NumberToPlace)
+        // for perlin patterns: Placeprops (prop, float minimum %chance of prop)
+        // for scattering: Placeprops (prop, float lower bound of prop chance, float upper bound of propchance)
+        // for radius based random placements: PlaceProps(GameObject prop, float RadiusFromOther, float spawnRadius, Vector2 spawncenter, int NumberToPlace)
         foreach (var prop in props)
         {
             switch (prop.genType)
@@ -80,8 +83,10 @@ public class TerrainGenerator : MonoBehaviour
                     break;
             }
         }
+        //-- makes the smoothed ground actually show up
+        terrain.terrainData.SyncHeightmap();
         //PlaceProps(prop1, 75f);
-        
+
     }
     /* DO NOT UNCOMMENT 
     this is for terrain that updates live. any large size (>500x500) will start slowing computers. for small testing only.
@@ -133,27 +138,35 @@ public class TerrainGenerator : MonoBehaviour
             {
                 float xCoord = (float)x / width * prop.scale;
                 float yCoord = (float)y / height * prop.scale;
-                if (UnityEngine.Random.Range(0f, 100f)*Mathf.PerlinNoise(xCoord + prop.seedX, yCoord + prop.seedY)>chance)
+                if (UnityEngine.Random.Range(0f, 100f) * Mathf.PerlinNoise(xCoord + prop.seedX, yCoord + prop.seedY) > chance)
                 {
-                    float xRand = UnityEngine.Random.value;
-                    float yRand = UnityEngine.Random.value;
+                    float xRand = 0;
+                    //UnityEngine.Random.value;
+                    float yRand = 0;
+                    //UnityEngine.Random.value;
                     //
-                    int colliders = Physics.OverlapSphereNonAlloc(new Vector3(x+xRand, 0.1f+GetComponent<Terrain>().terrainData.GetHeight(x, y), y+yRand), 1.0f,propcheckbuffer);
-                    if (colliders > 1) {
-                    //Debug.Log("overlap detected - "+colliders);
-                    }else{
-                    //spawn prop
-                    Instantiate(prop.item, new Vector3(x + xRand, GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), Quaternion.identity);
-                    Physics.SyncTransforms();
+                    int colliders = Physics.OverlapSphereNonAlloc(new Vector3(x + xRand, 0.1f + GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), 1.0f, propcheckbuffer);
+                    if (colliders > 1)
+                    {
+                        //Debug.Log("overlap detected - "+colliders);
+                    }
+                    else
+                    {
+                        //spawn prop
+                        Instantiate(prop.item, new Vector3(x + xRand, GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), Quaternion.identity);
+                        SmoothArea(new Vector3(x + xRand, GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), 1);
+                        Physics.SyncTransforms();
+                    }
                 }
-                }else{
-                     //Debug.Log("spawn aborted - highroll >" + Mathf.PerlinNoise(xCoord + propseedX, yCoord + propseedY));
+                else
+                {
+                    //Debug.Log("spawn aborted - highroll >" + Mathf.PerlinNoise(xCoord + propseedX, yCoord + propseedY));
                 }
             }
         }
 
     }
-    
+
     void PlaceProps(Props prop, float lowerroll, float upperroll)
     {
         for (int x = 0; x < width; x++)
@@ -164,56 +177,88 @@ public class TerrainGenerator : MonoBehaviour
                 float yCoord = (float)y / height * prop.scale;
                 if (UnityEngine.Random.Range(lowerroll, upperroll) < Mathf.PerlinNoise(xCoord + prop.seedX, yCoord + prop.seedY))
                 {
-                    float xRand = UnityEngine.Random.value;
-                    float yRand = UnityEngine.Random.value;
+                    float xRand = 0;
+                    //UnityEngine.Random.value;
+                    float yRand = 0;
+                    //UnityEngine.Random.value;
                     //
-                    int colliders = Physics.OverlapSphereNonAlloc(new Vector3(x+xRand, 0.1f+GetComponent<Terrain>().terrainData.GetHeight(x, y), y+yRand), 1.0f,propcheckbuffer);
-                    if (colliders > 1) {
-                    //Debug.Log("overlap detected - "+colliders);
-                    }else{
-                    //spawn prop
-                    Instantiate(prop.item, new Vector3(x + xRand, GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), Quaternion.identity, PropParent.transform);
-                     Physics.SyncTransforms();
-                     }
+                    int colliders = Physics.OverlapSphereNonAlloc(new Vector3(x + xRand, 0.1f + GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), 1.0f, propcheckbuffer);
+                    if (colliders > 1)
+                    {
+                        //Debug.Log("overlap detected - "+colliders);
+                    }
+                    else
+                    {
+                        //spawn prop
+                        Instantiate(prop.item, new Vector3(x + xRand, GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), Quaternion.identity, PropParent.transform);
+                        SmoothArea(new Vector3(x + xRand, GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), 1);
+                        Physics.SyncTransforms();
+                    }
                 }
             }
         }
     }
 
-//different prop placement system. Preferable for objectives and PoIs
-        void PlaceProps(Props prop, float RadiusFromOther, float spawnRadius, Vector2 spawncenter, int NumberToPlace){
-            //if shits sideways its because of THIS MOFO
-            int placedprops = 0;
-            int failedplacements = 0;
-            
-            while(placedprops < NumberToPlace){
-            Vector2 randCircle = spawncenter+ (UnityEngine.Random.insideUnitCircle * spawnRadius);
-            poiLocation = new Vector3(randCircle.x, GetComponent<Terrain>().terrainData.GetHeight((int)randCircle.x, (int)randCircle.y), randCircle.y);
+    //different prop placement system. Preferable for objectives and PoIs
+    void PlaceProps(Props prop, float RadiusFromOther, float spawnRadius, Vector2 spawncenter, int NumberToPlace)
+    {
+        //if shits sideways its because of THIS MOFO
+        int placedprops = 0;
+        int failedplacements = 0;
+
+        while (placedprops < NumberToPlace)
+        {
+            Vector2 randCircle = spawncenter + (UnityEngine.Random.insideUnitCircle * spawnRadius);
+            poiLocation = new Vector3((int)randCircle.x, GetComponent<Terrain>().terrainData.GetHeight((int)randCircle.x, (int)randCircle.y), (int)randCircle.y);
             poiLocation.y = GetComponent<Terrain>().terrainData.GetHeight((int)poiLocation.x, (int)poiLocation.z);
             {
                 //
                 int colliders = Physics.OverlapSphereNonAlloc(poiLocation, RadiusFromOther, propcheckbuffer);
-                if (colliders > 1) 
+                if (colliders > 1)
                 {
-                //Debug.Log("overlap detected - "+colliders);
-                failedplacements++;
-                if(failedplacements > 1000) //prop limit may need a variable
+                    //Debug.Log("overlap detected - "+colliders);
+                    failedplacements++;
+                    if (failedplacements > 1000) //prop limit may need a variable
                     {
-                    //Debug.Log("Too many failed placements - loop aborted");
-                    return;
+                        //Debug.Log("Too many failed placements - loop aborted");
+                        return;
                     }
-                }else{
-                //spawn prop
-                Instantiate(prop.item, poiLocation, Quaternion.identity, PropParent.transform);
-                failedplacements = 0;
-                Physics.SyncTransforms();
-                placedprops++;
+                }
+                else
+                {
+                    //spawn prop
+                    Instantiate(prop.item, poiLocation, Quaternion.identity, PropParent.transform);
+                    SmoothArea(poiLocation, 5);
+                    failedplacements = 0;
+                    Physics.SyncTransforms();
+                    placedprops++;
 
-            }
+                }
             }
 
+        }
+    }
+    void SmoothArea(Vector3 center, int radius)
+    {
+        TerrainData data = GetComponent<Terrain>().terrainData;
+        int size = 4 * radius;
+        int res = data.heightmapResolution;
+        if (size >= res) return;
+        //-- stay inside the map so props near the edge don't break it
+        int x0 = Mathf.Clamp(Mathf.RoundToInt(center.x) - 2 * radius, 0, res - size);
+        int z0 = Mathf.Clamp(Mathf.RoundToInt(center.z) - 2 * radius, 0, res - size);
+        float[,] hills = data.GetHeights(x0, z0, size, size);
+        for (int x = 0; x < size; x++)
+        {
+            for (int y = 0; y < size; y++)
+            {
+                hills[x, y] = Mathf.Lerp(hills[2 * radius, 2 * radius], hills[x, y], (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))) / (2 * radius));
+
+                // (hills[x, y] - center.y) * (1 - (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))));
             }
         }
+        data.SetHeightsDelayLOD(x0, z0, hills);
+    }
 
-            
+
 }
