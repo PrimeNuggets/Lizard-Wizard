@@ -16,6 +16,7 @@ public class WorldHintFloater : MonoBehaviour
     [SerializeField] private Sprite icon;
     [SerializeField] private float offset = 0.7f;
     [SerializeField] private float maxRange = 22f;
+    [SerializeField, Tooltip("Bigger for things seen from far away, like the dragon's taunts")] private float size = 1f;
 
     private Player player;
     private PlayerInput playerInput;
@@ -37,7 +38,7 @@ public class WorldHintFloater : MonoBehaviour
 
     public static WorldHintFloater Attach(GameObject target, TutorialStep? step, string label,
         string actionName = "", Sprite icon = null, float maxRange = 22f, float offset = 0.7f,
-        Func<bool> visibleWhen = null)
+        Func<bool> visibleWhen = null, float size = 1f)
     {
         if (target == null || (step.HasValue && TutorialHints.IsDone(step.Value))) return null;
         foreach (var existing in target.GetComponents<WorldHintFloater>())
@@ -54,6 +55,7 @@ public class WorldHintFloater : MonoBehaviour
         f.icon = icon;
         f.maxRange = maxRange;
         f.offset = offset;
+        f.size = size;
         return f;
     }
 
@@ -79,6 +81,13 @@ public class WorldHintFloater : MonoBehaviour
             text.text = label;
             text.color = labelColor;
         }
+    }
+
+    //-- change the text after it spawns, used for the dragon's taunts
+    public void SetLabel(string value)
+    {
+        label = value;
+        if (text != null) text.text = label;
     }
 
     private void Start()
@@ -122,7 +131,7 @@ public class WorldHintFloater : MonoBehaviour
             finishTimer -= Time.deltaTime;
             float t = Mathf.Clamp01(finishTimer / 0.35f);
             group.alpha = t;
-            canvasTransform.localScale = Vector3.one * (0.018f * (1f + (1f - t) * 0.25f));
+            canvasTransform.localScale = Vector3.one * (0.018f * size * (1f + (1f - t) * 0.25f));
             UpdatePose();
             if (finishTimer <= 0f) Destroy(this);
             return;
@@ -199,7 +208,7 @@ public class WorldHintFloater : MonoBehaviour
         group = go.AddComponent<CanvasGroup>();
         group.alpha = 0f;
         group.blocksRaycasts = false;
-        ((RectTransform)go.transform).localScale = Vector3.one * 0.018f;
+        ((RectTransform)go.transform).localScale = Vector3.one * (0.018f * size);
 
         var pill = new GameObject("Pill", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
         pill.transform.SetParent(go.transform, false);

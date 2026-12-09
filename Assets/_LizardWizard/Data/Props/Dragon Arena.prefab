@@ -2926,6 +2926,20 @@ MonoBehaviour:
   resetDelay: 10
   fightMusic: Boss
   afterFightMusic: Explore
+  speechInterval: 12
+  speechDuration: 3.5
+  groundTaunts:
+  - 'Is that my scale in your hat?'
+  - 'Go home, little lizard.'
+  - 'I have sneezed harder than that.'
+  - 'One scale and you think you can fly?'
+  airTaunts:
+  - 'Enough. Stay down.'
+  - 'You learned how to use that scale.'
+  - 'So you can keep up. For how long?'
+  - 'Come on, then. Show me.'
+  dragonScale: {fileID: 11400000, guid: a5fd667a0e63add489a53ba90be0654e, type: 2}
+  rewardPoint: {fileID: 6601005}
   restTime: 4
   chargeTime: 3
   flyBelowHealth: 0.5
@@ -3060,6 +3074,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6592773074577023751}
+  - {fileID: 6601005}
   - {fileID: 7037627593610552336}
   - {fileID: 7882636873514997385}
   - {fileID: 4753996944797684069}
@@ -6188,3 +6203,34 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3017406496273789470, guid: 215e113c80a293348899dda733410163, type: 3}
   m_PrefabInstance: {fileID: 6808332100010982587}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6601004
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6601005}
+  m_Layer: 0
+  m_Name: Dragon Scale Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6601005
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6601004}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.45, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 197569048632786865}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

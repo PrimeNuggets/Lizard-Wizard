@@ -11,6 +11,8 @@ public class DragonArenaGate : MonoBehaviour
     private float sealedRadius = 26.5f;
     [SerializeField, Min(1f), Tooltip("How high above the arena floor counts as inside")]
     private float sealedHeight = 22f;
+    [SerializeField, Min(1f), Tooltip("Sign only shows when the lizard is this close, from far away it sat on top of the HUD")]
+    private float signRange = 60f;
 
     private const string TitleColor = "#FFD36B";
     private const string DoneColor = "#8CF07A";
@@ -29,6 +31,12 @@ public class DragonArenaGate : MonoBehaviour
 
     private void Update()
     {
+        //-- only show the sign up close
+        //-- https://discussions.unity.com/t/how-to-set-active-deactivate-a-gameobject-after-calculating-its-distance-from-the-player/120466
+        if (player != null && sign != null)
+            sign.gameObject.SetActive((player.transform.position - sign.transform.position).sqrMagnitude < signRange * signRange);
+        if (unlocked) return;
+
         int critters = Scoring.FindValue("npc.saved");
         int spiders = Scoring.FindValue("spider.killed");
         if (critters == lastCritters && spiders == lastSpiders) return;
@@ -48,7 +56,6 @@ public class DragonArenaGate : MonoBehaviour
         {
             if (wasTrackingProgress && AudioManager.instance != null)
                 AudioManager.instance.PlaySFX("DragonGateUnlock");
-            enabled = false;
         }
     }
 

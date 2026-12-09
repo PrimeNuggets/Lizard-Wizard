@@ -2638,6 +2638,7 @@ MonoBehaviour:
   optionsBack: {fileID: 100087}
   settingsButtonPrefab: {fileID: 7400000000000000005, guid: e108b46db4134ddeba4c2ff656d3dceb, type: 3}
   dyslexiaFont: {fileID: 11400000, guid: 0d39ce630c709524fb89416f2d828c3b, type: 2}
+  achievementIcon: {fileID: 21300000, guid: 75065added8a4b20a0005bd0fc9653e3, type: 3}
 --- !u!1 &100047
 GameObject:
   m_ObjectHideFlags: 0

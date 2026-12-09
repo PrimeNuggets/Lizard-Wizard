@@ -49,101 +49,149 @@ MonoBehaviour:
   music:
   - name: Menu
     clip: {fileID: 8300000, guid: d174298267c792e468a2ca797fb4f878, type: 3}
+    volume: 1
   - name: Explore
     clip: {fileID: 8300000, guid: e01b77950e94e774a93b2fcae7f9ff0e, type: 3}
+    volume: 1
   - name: Explore
     clip: {fileID: 8300000, guid: c9f43b9519830e54ab52562c33cc6dc5, type: 3}
+    volume: 1
   - name: Explore
     clip: {fileID: 8300000, guid: d53871f7c89deaf458217912dac301ee, type: 3}
+    volume: 1
   - name: Explore
     clip: {fileID: 8300000, guid: 29e2359dfd5719c48a526843cfe7cf90, type: 3}
+    volume: 1
   - name: Explore
     clip: {fileID: 8300000, guid: 6ca17ddc6523c0c4704b63abe95364ff, type: 3}
+    volume: 1
   - name: Combat
     clip: {fileID: 8300000, guid: d25f8f7e08ea76948c50545344d20789, type: 3}
+    volume: 1
   - name: Calm
     clip: {fileID: 8300000, guid: 6ca17ddc6523c0c4704b63abe95364ff, type: 3}
+    volume: 1
   - name: Boss
     clip: {fileID: 8300000, guid: f4de85731a819a1429c948d491ee51a1, type: 3}
+    volume: 1
   sfx:
   - name: WaterShot
     clip: {fileID: 8300000, guid: 921f268419737da400b5468690ece30d, type: 3}
+    volume: 1.3
   - name: WaterSplash
     clip: {fileID: 8300000, guid: 8d36e0655d85c854aa19844c773956c5, type: 3}
+    volume: 1
   - name: Lizard
     clip: {fileID: 8300000, guid: ec7ece5d91b6670413bdf7b89103dbfb, type: 3}
+    volume: 1
   - name: PlayerDeath
     clip: {fileID: 8300000, guid: 04c0b79e485d4b72b0203ffeda519038, type: 3}
+    volume: 1
   - name: FruitPickup
     clip: {fileID: 8300000, guid: 2e47b18230c640bcac3e06c100fdb866, type: 3}
+    volume: 1
   - name: TrinketPickup
     clip: {fileID: 8300000, guid: a7160604db914b1c8dc741d903a7d5fb, type: 3}
+    volume: 1
   - name: DragonGateUnlock
     clip: {fileID: 8300000, guid: 028bc7c724a3467a975da6704d59e0ce, type: 3}
+    volume: 1
   - name: PlayerHit
     clip: {fileID: 8300000, guid: d017f35719014879ace4b7a4979d6663, type: 3}
+    volume: 1
   - name: CritterRescue
     clip: {fileID: 8300000, guid: 8339b07b2e53429ca6b8f9d0cb391bd5, type: 3}
+    volume: 1
   - name: PlayerHurtCry
     clip: {fileID: 8300000, guid: 0482948cbf024324ada7e3e29d8922aa, type: 3}
+    volume: 1
   - name: WaterRecharge
     clip: {fileID: 8300000, guid: 80ad5626d61941c19168cf96398787e6, type: 3}
+    volume: 1
   - name: DragonDefeated
     clip: {fileID: 8300000, guid: d844a27d8b49430a8d903a16cc9109fc, type: 3}
+    volume: 1
   - name: LizardJump_1
     clip: {fileID: 8300000, guid: f5ddf73557ba401d9ff63aea0ca28c7c, type: 3}
+    volume: 2.5
   - name: LizardJump_2
     clip: {fileID: 8300000, guid: 42db9354033a44d59b96ea210a60dedb, type: 3}
+    volume: 2.5
   - name: LizardJump_3
     clip: {fileID: 8300000, guid: 182ec29a96f34538b9616d5f33294a64, type: 3}
+    volume: 2.5
   - name: LizardJump_4
     clip: {fileID: 8300000, guid: c83c7938f1ac489fb343c19bca5a7ca2, type: 3}
+    volume: 2.5
   - name: LizardJump_5
     clip: {fileID: 8300000, guid: 9f8862f3a6e845d2a84a1063d810eaa6, type: 3}
+    volume: 2.5
   - name: LizardLand
     clip: {fileID: 8300000, guid: d852559eb26c4b2990facc716b679bec, type: 3}
+    volume: 2
   - name: LizardCrash_1
     clip: {fileID: 8300000, guid: 79577f9d0d4a42c6b26432b87cb653e5, type: 3}
+    volume: 1
   - name: LizardCrash_2
     clip: {fileID: 8300000, guid: 2fa393c8f2dc42fe867f9cd29a6c0e0b, type: 3}
+    volume: 1
   - name: LizardCrash_3
     clip: {fileID: 8300000, guid: db02224c6a9b49529cde500c27930647, type: 3}
+    volume: 1
   - name: LizardCrash_4
     clip: {fileID: 8300000, guid: de5e4305d9c0493bbff5c24d3b1974df, type: 3}
+    volume: 1
   - name: LizardCrash_5
     clip: {fileID: 8300000, guid: 23e63ed919ab49d7a0721fdfb07ef01c, type: 3}
+    volume: 1
   - name: CactusHit_1
     clip: {fileID: 8300000, guid: 7a07403a05d34bed95275118e49fa88f, type: 3}
+    volume: 1
   - name: CactusHit_2
     clip: {fileID: 8300000, guid: a961468ff6354ebc83af5a04fdc73e40, type: 3}
+    volume: 1
   - name: CactusHit_3
     clip: {fileID: 8300000, guid: 2827b157b86c473086a47aa97925b965, type: 3}
+    volume: 1
   - name: CactusHit_4
     clip: {fileID: 8300000, guid: 6574394b498e4b48a45d93baac55bf08, type: 3}
+    volume: 1
   - name: CactusHit_5
     clip: {fileID: 8300000, guid: 6181c76da1764878b31d97ae7475afc1, type: 3}
+    volume: 1
   - name: TrickDash_1
     clip: {fileID: 8300000, guid: 496b8937e2574947ad71172281d72b25, type: 3}
+    volume: 1
   - name: TrickDash_2
     clip: {fileID: 8300000, guid: d818ac99878e4b0aadc7611befcdb995, type: 3}
+    volume: 1
   - name: TrickDash_3
     clip: {fileID: 8300000, guid: 2c717fafd3bb4da7838ed262d3d88dd4, type: 3}
+    volume: 1
   - name: TrickDash_4
     clip: {fileID: 8300000, guid: 94534e8abc4b4aaf8293513e7a262f90, type: 3}
+    volume: 1
   - name: TrickDash_5
     clip: {fileID: 8300000, guid: 420ade2901ab4e29bd8e6d629a3bd0f2, type: 3}
+    volume: 1
   - name: DragonFireball
     clip: {fileID: 8300000, guid: 34b5c772fbbd4b1591ad3bf3fd71db7d, type: 3}
+    volume: 1
   - name: SpiderHit
     clip: {fileID: 8300000, guid: a9ca13b252cb42e5ac878c9c53cf38c5, type: 3}
+    volume: 1
   - name: Dash_1
     clip: {fileID: 8300000, guid: 0e4c1e3bd3704d24a5512e4e8381df62, type: 3}
+    volume: 1
   - name: Dash_2
     clip: {fileID: 8300000, guid: 9660f6a63163490486b042cdb7e1e215, type: 3}
+    volume: 1
   - name: Dash_3
     clip: {fileID: 8300000, guid: c03daa65477a41fba7ce93b4c3140dcb, type: 3}
+    volume: 1
   - name: Dash_4
     clip: {fileID: 8300000, guid: a1b5fef5b2444743855876a0257cb336, type: 3}
+    volume: 1
   musicVolume: 0.75
   sfxVolume: 1
   startMusic: Explore

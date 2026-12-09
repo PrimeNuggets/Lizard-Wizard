@@ -189,6 +189,7 @@ public class NPC : MonoBehaviour
         return dialogue.FirstOrDefault(option => option.ParseConditions())?.convo;
     }
 
+    public virtual void OnDialogueLineShown(Conversations conversation, int lineIndex) { } //-- runs on each line shown, the beetle uses it to give its gift
     public virtual void OnDialogueFinished(Player speaker) { }
 
     /*public void ChangeDialogue(string line)

@@ -732,6 +732,8 @@ MonoBehaviour:
   iRange: 2
   rescueQuest: {fileID: 11400000, guid: 81553d285e83a2b43aaedbfc5e27594a, type: 2}
   rescuedConversation: {fileID: 11400000, guid: 7d57902c1f2e92b499c849eb64785612, type: 2}
+  offeringConversation: {fileID: 11400000, guid: e7c0872978524c448f4aa105ba12a848, type: 2}
+  offeringTrinket: {fileID: 11400000, guid: 1d5bedff8b3bcc2419cd4cf3f993a220, type: 2}
   waterBarFill: {fileID: 2264445661403685288}
   waterIcon: {fileID: 1589585934790706041}
   waterHitbox: {fileID: 4458077297463441825}
