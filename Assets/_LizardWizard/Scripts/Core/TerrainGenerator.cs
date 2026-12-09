@@ -135,8 +135,10 @@ public class TerrainGenerator : MonoBehaviour
                 float yCoord = (float)y / height * prop.scale;
                 if (UnityEngine.Random.Range(0f, 100f) * Mathf.PerlinNoise(xCoord + prop.seedX, yCoord + prop.seedY) > chance)
                 {
-                    float xRand = UnityEngine.Random.value;
-                    float yRand = UnityEngine.Random.value;
+                    float xRand = 0;
+                    //UnityEngine.Random.value;
+                    float yRand = 0;
+                    //UnityEngine.Random.value;
                     //
                     int colliders = Physics.OverlapSphereNonAlloc(new Vector3(x + xRand, 0.1f + GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), 1.0f, propcheckbuffer);
                     if (colliders > 1)
@@ -170,8 +172,10 @@ public class TerrainGenerator : MonoBehaviour
                 float yCoord = (float)y / height * prop.scale;
                 if (UnityEngine.Random.Range(lowerroll, upperroll) < Mathf.PerlinNoise(xCoord + prop.seedX, yCoord + prop.seedY))
                 {
-                    float xRand = UnityEngine.Random.value;
-                    float yRand = UnityEngine.Random.value;
+                    float xRand = 0;
+                    //UnityEngine.Random.value;
+                    float yRand = 0;
+                    //UnityEngine.Random.value;
                     //
                     int colliders = Physics.OverlapSphereNonAlloc(new Vector3(x + xRand, 0.1f + GetComponent<Terrain>().terrainData.GetHeight(x, y), y + yRand), 1.0f, propcheckbuffer);
                     if (colliders > 1)
@@ -200,7 +204,7 @@ public class TerrainGenerator : MonoBehaviour
         while (placedprops < NumberToPlace)
         {
             Vector2 randCircle = spawncenter + (UnityEngine.Random.insideUnitCircle * spawnRadius);
-            poiLocation = new Vector3(randCircle.x, GetComponent<Terrain>().terrainData.GetHeight((int)randCircle.x, (int)randCircle.y), randCircle.y);
+            poiLocation = new Vector3((int)randCircle.x, GetComponent<Terrain>().terrainData.GetHeight((int)randCircle.x, (int)randCircle.y), (int)randCircle.y);
             poiLocation.y = GetComponent<Terrain>().terrainData.GetHeight((int)poiLocation.x, (int)poiLocation.z);
             {
                 //
@@ -219,7 +223,7 @@ public class TerrainGenerator : MonoBehaviour
                 {
                     //spawn prop
                     Instantiate(prop.item, poiLocation, Quaternion.identity, PropParent.transform);
-                    SmoothArea(poiLocation, 10);
+                    SmoothArea(poiLocation, 5);
                     failedplacements = 0;
                     Physics.SyncTransforms();
                     placedprops++;
@@ -237,7 +241,9 @@ public class TerrainGenerator : MonoBehaviour
         {
             for (int y = 0; y < 4 * radius; y++)
             {
-                hills[x, y] = hills[x, y] + (center.y - hills[x, y]) * (1 - MathF.Pow((MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))), 2));
+                hills[x, y] = Mathf.Lerp(hills[2 * radius, 2 * radius], hills[x, y], (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))) / (2 * radius));
+
+                // (hills[x, y] - center.y) * (1 - (MathF.Sqrt(MathF.Pow(x - 2 * radius, 2) + MathF.Pow(y - 2 * radius, 2))));
             }
         }
         terrain.terrainData.SetHeightsDelayLOD(Mathf.RoundToInt(center.x) - 2 * radius, Mathf.RoundToInt(center.z) - 2 * radius, hills);
