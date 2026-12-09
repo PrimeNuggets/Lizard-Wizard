@@ -7,8 +7,9 @@ public class CactusFruit : MonoBehaviour
     [SerializeField] private float waterAmount = 15f;
     [SerializeField] private float fallGravity = 18f;
 
-    private enum State { Attached, Falling, Grounded }
+    public enum State { Attached, Falling, Grounded }
     private State state = State.Attached;
+    public State currentState => state;
     private Vector3 velocity;
     private Vector3 basePos;
     private Vector3 cactusCenter;

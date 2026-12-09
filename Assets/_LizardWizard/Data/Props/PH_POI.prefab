@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1792999890806302906}
   - component: {fileID: 277554074594457521}
   - component: {fileID: 6836433043968382968}
-  m_Layer: 3
+  m_Layer: 6
   m_Name: PH_POI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -125,7 +125,7 @@ GameObject:
   - component: {fileID: 5434736417738327881}
   - component: {fileID: 8729076864849532382}
   - component: {fileID: 6437622672797615514}
-  m_Layer: 7
+  m_Layer: 6
   m_Name: Plane
   m_TagString: Untagged
   m_Icon: {fileID: 0}

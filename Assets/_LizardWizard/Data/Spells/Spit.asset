@@ -53,3 +53,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 73
   projHitSnd: WaterSplash
+  aimAssist: 1
+  assistRadius: 5
+  assistAngle: 25
+  assistTurnSpeed: 30
+  assistBlockers:
+    serializedVersion: 2
+    m_Bits: 72

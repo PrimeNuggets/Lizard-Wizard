@@ -758,9 +758,9 @@ RectTransform:
   - {fileID: 1170749990}
   - {fileID: 198332527}
   - {fileID: 650667799}
-  - {fileID: 177482846}
   - {fileID: 288291425}
   - {fileID: 1587425015}
+  - {fileID: 177482846}
   - {fileID: 1439415869}
   - {fileID: 652857699}
   - {fileID: 2009351222}
@@ -847,7 +847,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3199588147394585682, guid: 87c4e7bb33f6f4448a315e3c3ffb46e0, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.97056535
+      value: 0.9705654
       objectReference: {fileID: 0}
     - target: {fileID: 3199588147394585682, guid: 87c4e7bb33f6f4448a315e3c3ffb46e0, type: 3}
       propertyPath: m_LocalRotation.x
@@ -855,7 +855,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3199588147394585682, guid: 87c4e7bb33f6f4448a315e3c3ffb46e0, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.24083791
+      value: -0.24083792
       objectReference: {fileID: 0}
     - target: {fileID: 3199588147394585682, guid: 87c4e7bb33f6f4448a315e3c3ffb46e0, type: 3}
       propertyPath: m_LocalRotation.z
@@ -887,7 +887,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4327109996770130385, guid: 87c4e7bb33f6f4448a315e3c3ffb46e0, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.99813480
+      value: 0.9981348
       objectReference: {fileID: 0}
     - target: {fileID: 4327109996770130385, guid: 87c4e7bb33f6f4448a315e3c3ffb46e0, type: 3}
       propertyPath: m_LocalRotation.x
@@ -1212,11 +1212,11 @@ RectTransform:
   - {fileID: 1356093166}
   m_Father: {fileID: 226893733}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -590, y: -335.97}
-  m_SizeDelta: {x: 200, y: 50}
-  m_Pivot: {x: 1, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 200, y: 75}
+  m_Pivot: {x: 0, y: 0}
 --- !u!114 &288291426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1305,7 +1305,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 288291424}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 

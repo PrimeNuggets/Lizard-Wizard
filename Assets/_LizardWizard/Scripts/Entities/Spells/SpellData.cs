@@ -13,6 +13,7 @@ public class SpellData : AttackData, ISpell
         Head,
     }
     [SerializeField] private float cost;
+    public float SpellCost => cost;
     [SerializeField] private ISpell.Elements element;
     [Tooltip("Shows up in the spell slot on the hud")] public Sprite icon;
     [NonSerialized] public float chargeTime;
@@ -20,6 +21,8 @@ public class SpellData : AttackData, ISpell
     [Header("Movement")]
     [LabelOverride("Is Movement Spell?")] public bool moveSpell = false;
     public Vector3 velocity;
+    //[LabelOverride("Alter FOV?")] public bool alterFov;
+    //public float fov;
     [Header("Prefab")]
     [Tooltip("Attach the desired prefab for the spell projectile/VFX")] public GameObject spellObj;
     public Vector3 objVelocity;
@@ -32,6 +35,12 @@ public class SpellData : AttackData, ISpell
     [NonSerialized] public GameObject root;
     [NonSerialized] public Entity rootData;
     [NonSerialized] public Transform aimPoint;
+    [Header("Aim Assist")]
+    [LabelOverride("Enable?")] public bool aimAssist;
+    [Min(0f)] public float assistRadius = 2f;
+    [Range(0f, 90f)] public float assistAngle = 15f;
+    [Min(0f), Tooltip("Degrees per Second")] public float assistTurnSpeed = 35f;
+    public LayerMask assistBlockers;
     private bool charging;
     private float cooldownRemaining;
 
@@ -45,7 +54,20 @@ public class SpellData : AttackData, ISpell
     }
     public bool CanActivate()
     {
-        return !IsOnCooldown() && rootData.water.GetCurrent() >= cost;
+        return !IsOnCooldown() && rootData.water.GetCurrent() >= GetCost();
+    }
+
+    float GetCost()
+    {
+        var _cost = cost;
+        var player = root.GetComponent<Player>();
+        if (player != null) _cost = player.trinketInventory.SpellCostTrinkets(this);
+        return _cost;
+    }
+    void Fov(float val)
+    {
+        var cam = root.GetComponentInChildren<Camera>();
+        cam.fieldOfView = val;
     }
 
     public void SetElement(ISpell.Elements elmnt)
@@ -57,7 +79,7 @@ public class SpellData : AttackData, ISpell
         if (!CanActivate() || charging) return;
         chargeTime = 0f;
         charging = true;
-        rootData.water.Set(rootData.water.GetCurrent() - cost);
+        rootData.water.Set(rootData.water.GetCurrent() - GetCost());
     }
     public void CastSpellTick(float dt)
     {
@@ -88,6 +110,7 @@ public class SpellData : AttackData, ISpell
         #region Movement
             if (moveSpell)
             {
+                //if (alterFov) Fov(fov);
                 var velocity = this.velocity; //Set here to prevent data overwriting
                 //if (rootData.GetStateType() == 'A') velocity *= 0.25f; //The lack of friction in the air requires a dampener
 

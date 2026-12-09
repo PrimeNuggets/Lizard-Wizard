@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e40c1d336bff0143bee7a2845113789, type: 3}
   m_Name: DesertGoblet
   m_EditorClassIdentifier: Assembly-CSharp::TrinketDefinition
-  trinketIcon: {fileID: 356655784184818400, guid: 02a68944bc2cce7418acec246bec56cc, type: 3}
+  trinketIcon: {fileID: -1735794988382372656, guid: fa6f88992d99c494593d43b264e66603, type: 3}
   prefab: {fileID: 6411065726179429365, guid: d23d54f8e0092674bb0d8def48d2f310, type: 3}
   internalName: water_regen_trinket
   trinketID: Desert Goblet
   trinketType: 1
-  abilityText: 
+  abilityText: Regenerates water by 5 every 5 seconds.

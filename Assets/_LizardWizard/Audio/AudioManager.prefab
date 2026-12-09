@@ -144,7 +144,9 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: c03daa65477a41fba7ce93b4c3140dcb, type: 3}
   - name: Dash_4
     clip: {fileID: 8300000, guid: a1b5fef5b2444743855876a0257cb336, type: 3}
-  musicVolume: 0.5
+  musicVolume: 0.75
   sfxVolume: 1
   startMusic: Explore
   fadeTime: 1.5
+  trackPlayTime: 180
+  playlistFadeTime: 3

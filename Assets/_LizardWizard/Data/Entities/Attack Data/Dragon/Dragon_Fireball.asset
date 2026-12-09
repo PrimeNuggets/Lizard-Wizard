@@ -9,21 +9,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b67e60094f710da43ac7ed7e517f9c3d, type: 3}
+  m_Script: {fileID: 11500000, guid: c42ad385a207f964e91d00cee01a4910, type: 3}
   m_Name: Dragon_Fireball
-  m_EditorClassIdentifier: Assembly-CSharp::AttackData
+  m_EditorClassIdentifier: Assembly-CSharp::SpellData
   attackId: dragon_fireball
   attackName: Fireball
   type: 0
   anim: {fileID: 0}
   cooldown: 0
   facingOffset: 0
-  power: 10
+  power: 12
   knockback: {x: 0, y: 4, z: 7}
-  range: 0
+  range: 5
   hitTime: 0
-  pauseTime: 6
-  recoverTime: 12
+  pauseTime: 10
+  recoverTime: 16
   drainWater: 0
   palFX:
   - color: {r: 1, g: 1, b: 1, a: 0}
@@ -32,8 +32,31 @@ MonoBehaviour:
     blink: 0
     blinksPerSecond: 6
   - color: {r: 1, g: 0.3, b: 0, a: 0}
-    frames: 10
+    frames: 20
     fadeOut: 1
-    blink: 0
-    blinksPerSecond: 6
+    blink: 1
+    blinksPerSecond: 8
   flags: []
+  cost: 0
+  element: 4
+  icon: {fileID: 0}
+  maxChargeTime: 1
+  moveSpell: 0
+  velocity: {x: 0, y: 0, z: 0}
+  spellObj: {fileID: 0}
+  objVelocity: {x: 0, y: 0, z: 0}
+  decel: 0
+  objDecel: {x: 0, y: 0}
+  dropLifeTime: 0.6
+  fireAttachment: 0
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 73
+  projHitSnd: 
+  aimAssist: 1
+  assistRadius: 5
+  assistAngle: 30
+  assistTurnSpeed: 35
+  assistBlockers:
+    serializedVersion: 2
+    m_Bits: 72

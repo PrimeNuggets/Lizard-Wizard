@@ -1363,6 +1363,15 @@ MonoBehaviour:
   - key: 6
     value:
       maxTime: 15
+  lootTables:
+  - items:
+    - trinket: {fileID: 11400000, guid: a5fd667a0e63add489a53ba90be0654e, type: 2}
+      weight: 100
+      min: 1
+      max: 1
+      disabled: 0
+    rolls: 1
+    bonusRolls: 0
   mesh: {fileID: 5722979553404678108}
   minimapIcon: {fileID: 4318471364748095800}
   recoilTime: 1.5
@@ -3314,7 +3323,7 @@ MonoBehaviour:
   fireball: {fileID: 6058459098926326293, guid: 4e356256cbcef714fa9b74439c9981f2, type: 3}
   timetospawn: 4
   time: 0
-  fireballAttack: {fileID: 11400000, guid: 4dee77eed9c91a4700268bffa490282d, type: 2}
+  fireballAttack: {fileID: 11400000, guid: 9e8f7b77136ae49488cbeca4aab9117b, type: 2}
 --- !u!1 &8679771213076226589
 GameObject:
   m_ObjectHideFlags: 0
