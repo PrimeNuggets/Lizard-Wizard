@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Utilities;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 //-- show the lizard logo, then the Sidequest Works card before opening the menu
@@ -33,15 +34,21 @@ public class BootSplash : MonoBehaviour
     private bool skipRequested;
 
     public static bool HasBootMusic { get; private set; }
+    public static bool Showing { get; private set; } //-- the main menu waits for this before highlighting a button
 
     //-- runs before the first scene loads, so nothing needs to be placed in a scene for it
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Spawn()
     {
+        HasBootMusic = false;
+        Showing = false;
+        //-- only when the game starts from the main menu, not when testing a scene straight from the editor
+        //-- https://discussions.unity.com/t/awake-called-before-runtimeinitializeonloadmethod-loadscene-in-editor/771051
+        if (SceneManager.GetActiveScene().buildIndex != 0) return;
         var go = new GameObject("BootSplash");
         DontDestroyOnLoad(go);
-        HasBootMusic = false;
         go.AddComponent<BootSplash>();
+        Showing = true;
     }
 
     private void Awake()
@@ -223,6 +230,7 @@ public class BootSplash : MonoBehaviour
     {
         skipInput?.Dispose();
         HasBootMusic = false;
+        Showing = false;
         if (backlightTexture != null) Destroy(backlightTexture);
     }
 }

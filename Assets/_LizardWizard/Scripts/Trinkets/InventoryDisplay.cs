@@ -1,20 +1,17 @@
 using System.Collections.Generic;
 using TMPro;
-using Unity.VisualScripting;
-using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.InputSystem;
 
 public class InventoryDisplay : MonoBehaviour
 {
     public TrinketInventory inventory;
 
-    private InputAction toggleInput;
-
     [SerializeField] private GameObject slotPrefab;
     [SerializeField] private GameObject inventoryPanel;
-    private bool inventoryVisible = false;
+    [SerializeField] private TMP_Text heading;
+
+    public bool IsVisible => inventoryPanel != null && inventoryPanel.activeSelf;
 
     public int StartingX;
     public int StartingY;
@@ -26,16 +23,9 @@ public class InventoryDisplay : MonoBehaviour
 
     private readonly List<GameObject> displayedSlots = new List<GameObject>();
 
-    void Awake()
-    {
-        var input = inventory.gameObject.GetComponent<UnityEngine.InputSystem.PlayerInput>();
-        inventoryVisible = inventoryPanel.activeSelf;
-        //toggleInput = input.actions.FindAction("Player/")
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void OnEnable()
     {
+        if (inventory == null || slotPrefab == null || inventoryPanel == null) return; //-- not hooked up in the inspector
         inventory.onInventoryChanged.AddListener(CreateDisplay);
         CreateDisplay();
     }
@@ -48,29 +38,12 @@ public class InventoryDisplay : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        /*if(Keyboard.current.fKey.wasPressedThisFrame)
-        {
-            Toggle();
-        }*/
-    }
+    //-- https://discussions.unity.com/t/hide-show-my-gui-inventory-with-input/945894
+    public void Toggle() => SetVisible(!IsVisible);
 
-    public void Toggle()
+    public void SetVisible(bool visible)
     {
-        inventoryVisible = !inventoryVisible;
-        RefreshPanelVisibility();
-    }
-    
-    private void RefreshPanelVisibility()
-    {
-        bool hasTrinkets = inventory.playerTrinkets.Exists(
-            slot => slot != null &&
-                slot.Trinket != null &&
-                slot.amount > 0 
-            );
-
-        inventoryPanel.SetActive(inventoryVisible && hasTrinkets);
+        if (inventoryPanel != null) inventoryPanel.SetActive(visible);
     }
 
     public void CreateDisplay()
@@ -79,6 +52,7 @@ public class InventoryDisplay : MonoBehaviour
 
         foreach (InventorySlot slot in inventory.playerTrinkets)
         {
+            if (slot == null || slot.Trinket == null || slot.amount <= 0) continue; //-- skip empty slots
             GameObject obj;
 
             if (displayIndex < displayedSlots.Count)
@@ -125,7 +99,8 @@ public class InventoryDisplay : MonoBehaviour
             displayedSlots[i].SetActive(false);
         }
 
-        RefreshPanelVisibility();
+        if (heading != null)
+            heading.text = displayIndex == 0 ? "No trinkets collected" : "Trinkets";
     }
 
     public Vector2 GetPos(int i)

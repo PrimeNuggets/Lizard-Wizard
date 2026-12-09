@@ -5,6 +5,9 @@ public class BeetleScript : NPC
 {
     [SerializeField] private Quests rescueQuest;
     [SerializeField] private Conversations rescuedConversation;
+    [SerializeField] private Conversations offeringConversation;
+    [SerializeField] private TrinketDefinition offeringTrinket;
+    [SerializeField, Range(0f, 1f), Tooltip("Chance the beetle gives a gift after being rescued")] private float offeringChance = 0.3f;
     [SerializeField] private RectTransform waterBarFill;
     [SerializeField] private RectTransform waterIcon;
     [SerializeField] private BoxCollider waterHitbox;
@@ -12,11 +15,23 @@ public class BeetleScript : NPC
 
     private bool needsWater;
     private bool rescued;
+    private bool offeringPending;
     private int shotsTaken;
 
     public override Conversations GetConversation()
     {
+        if (offeringPending) return offeringConversation;
         return rescued ? rescuedConversation : base.GetConversation();
+    }
+
+    //-- drop the gift on the last line of the thank you talk
+    public override void OnDialogueLineShown(Conversations conversation, int lineIndex)
+    {
+        if (!offeringPending || conversation != offeringConversation || lineIndex != conversation.lines.Count - 1)
+            return;
+
+        offeringPending = false;
+        DropOffering();
     }
 
     public override void OnDialogueFinished(Player speaker)
@@ -72,6 +87,28 @@ public class BeetleScript : NPC
         rescued = true;
         waterHitbox.enabled = false;
         RecordRescue("npc.beetle.saved"); //-- spawned beetles share the same rescue objective
+
+        if (offeringConversation != null && offeringTrinket != null && Random.value < offeringChance)
+        {
+            offeringPending = true; //-- the "?" shows he has something to give
+            WorldHintFloater.Attach(gameObject, null, "?", visibleWhen: () => offeringPending);
+        }
+    }
+
+    //-- set the gift on the ground just beside the beetle
+    //-- https://discussions.unity.com/t/raycast-from-a-point-straight-down/118532
+    private void DropOffering()
+    {
+        Bounds bounds = promptBoundsRenderer.bounds;
+        Vector3 position = new Vector3(bounds.max.x + 0.65f, transform.position.y, bounds.center.z);
+        if (Physics.Raycast(position + Vector3.up * 4f, Vector3.down, out RaycastHit ground,
+            8f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore))
+        {
+            position.y = ground.point.y;
+        }
+
+        GameObject pickup = Instantiate(offeringTrinket.prefab, position + Vector3.up * 0.45f, Quaternion.identity); //-- a bit above the sand so it doesn't clip
+        offeringTrinket.Initialize(pickup);
     }
 
     protected override void FixedUpdate()

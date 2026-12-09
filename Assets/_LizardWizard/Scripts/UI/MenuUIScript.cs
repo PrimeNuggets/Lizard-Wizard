@@ -13,17 +13,21 @@ public class MenuUIScript : MonoBehaviour
     [SerializeField] private Image PauseOverlay;
     [SerializeField] private TMP_Text assistedCritters;
     [SerializeField] private TMP_FontAsset dyslexiaFont;
+    [SerializeField, Tooltip("Gold goblet shown on the achievements list in Settings")] private Sprite achievementIcon;
+    [SerializeField] private InventoryDisplay inventoryDisplay;
     private bool gameIsPaused;
     private InputAction pauseAction; //-- Esc or Start, from the player's input actions
+    private InputAction inventoryAction;
     //-- settings submenu, built from the pause menu buttons at start
     private SettingsMenuControls settingsControls;
     private Button[] pauseButtons;
-    private Button[] settingsButtons;
+    private Button settingsBack;
     private Button openSettingsButton;
     private TMP_Text pauseHeading;
     private string pauseHeadingText;
     private Color pauseHeadingColor;
     private TextAlignmentOptions pauseHeadingAlignment;
+    private Vector2 pauseHeadingPosition;
     private bool settingsOpen;
     private TextMeshProUGUI trickBoostLabel;
     private float trickBoostLabelTime;
@@ -36,7 +40,11 @@ public class MenuUIScript : MonoBehaviour
         SetCursorLocked(false); //Start unlocked so that it's easier to test in the editor
 
         var input = FindAnyObjectByType<PlayerInput>();
-        if (input != null) pauseAction = input.actions.FindAction("Player/Pause");
+        if (input != null)
+        {
+            pauseAction = input.actions.FindAction("Player/Pause");
+            inventoryAction = input.actions.FindAction("Player/Inventory");
+        }
 
         CreateSettingsMenu();
         AccessibilitySettings.InitializeFont(dyslexiaFont);
@@ -53,7 +61,7 @@ public class MenuUIScript : MonoBehaviour
             {
                 if (settingsOpen)
                 {
-                    ShowSettings(false);
+                    BackFromSettings();
                 }
                 else if (gameIsPaused)
                 {
@@ -65,6 +73,14 @@ public class MenuUIScript : MonoBehaviour
                 }
             }
         #endregion
+        //-- I or Select opens the trinket bag, but not while paused or talking
+        //-- https://discussions.unity.com/t/hide-show-my-gui-inventory-with-input/945894
+        if (inventoryDisplay != null && inventoryAction?.WasPressedThisFrame() == true)
+        {
+            if (inventoryDisplay.IsVisible || (!gameIsPaused && Time.timeScale > 0f && !Dialogue.inDialogue))
+                inventoryDisplay.Toggle();
+        }
+
         if (!gameIsPaused)
         {
             assistedCritters.text = "Critters Assisted: " + Scoring.FindValue("npc.saved").ToString();
@@ -120,6 +136,7 @@ public class MenuUIScript : MonoBehaviour
     public void PauseGame()
     {
         gameIsPaused = true;
+        if (inventoryDisplay != null) inventoryDisplay.SetVisible(false); //-- close the bag so it doesn't sit on the pause menu
         PauseMenu.SetActive(true);
         Time.timeScale = 0f;
         //===========================================================
@@ -216,6 +233,7 @@ public class MenuUIScript : MonoBehaviour
                 pauseHeadingText = text.text;
                 pauseHeadingColor = text.color;
                 pauseHeadingAlignment = text.alignment;
+                pauseHeadingPosition = text.rectTransform.anchoredPosition;
                 break;
             }
         }
@@ -231,18 +249,22 @@ public class MenuUIScript : MonoBehaviour
         }
 
         TMP_Text headingTemplate = pauseHeading != null ? pauseHeading : template.GetComponentInChildren<TMP_Text>(true);
-        settingsControls = new SettingsMenuControls(parent, template, headingTemplate, 420f);
-        Button back = SettingsMenuControls.CreateButton(template, parent, "Back", () => ShowSettings(false));
-        settingsButtons = new[] { settingsControls.FrameRate, settingsControls.Resolution, settingsControls.Arachnophobia, settingsControls.DyslexiaFont, back };
-        float[] buttonPositions = { 133f, 80f, -23f, -76f, -136f };
-        for (int i = 0; i < settingsButtons.Length; i++)
+        settingsBack = SettingsMenuControls.CreateButton(template, parent, "Back", BackFromSettings);
+        settingsControls = new SettingsMenuControls(parent, template, headingTemplate, 420f, settingsBack, achievementIcon);
+        float[] buttonPositions = { 130f, 80f, -8f, -58f, -108f };
+        for (int i = 0; i < settingsControls.Buttons.Length; i++)
         {
-            PositionButton(settingsButtons[i], buttonPositions[i]);
-            settingsButtons[i].GetComponentInChildren<TMP_Text>(true).color = Color.white;
-            settingsButtons[i].gameObject.SetActive(false);
+            PositionButton(settingsControls.Buttons[i], buttonPositions[i]);
+            ((RectTransform)settingsControls.Buttons[i].transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 42f);
+            settingsControls.Buttons[i].GetComponentInChildren<TMP_Text>(true).color = Color.white;
         }
-        settingsControls.AccessibilityHeading.rectTransform.anchoredPosition = new Vector2(0f, 28f);
-        settingsControls.AccessibilityHeading.gameObject.SetActive(false);
+        PositionButton(settingsBack, -162f);
+        ((RectTransform)settingsBack.transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 42f);
+        settingsBack.GetComponentInChildren<TMP_Text>(true).color = Color.white;
+        settingsBack.gameObject.SetActive(false);
+        settingsControls.AccessibilityHeading.rectTransform.anchoredPosition = new Vector2(0f, 36f);
+        settingsControls.AchievementList.rectTransform.anchoredPosition = new Vector2(0f, 20f);
+        settingsControls.SetVisible(false);
     }
 
     private static void PositionButton(Button button, float y)
@@ -254,23 +276,31 @@ public class MenuUIScript : MonoBehaviour
 
     private void ShowSettings(bool show)
     {
-        if (settingsButtons == null) return;
+        if (settingsControls == null) return;
         settingsOpen = show;
         if (pauseHeading != null)
         {
             pauseHeading.text = show ? "Settings" : pauseHeadingText;
             pauseHeading.color = show ? Color.white : pauseHeadingColor;
             pauseHeading.alignment = show ? TextAlignmentOptions.Center : pauseHeadingAlignment;
+            pauseHeading.rectTransform.anchoredPosition = show ? new Vector2(0f, 180f) : pauseHeadingPosition; //-- move up to make room for Achievements
         }
         foreach (Button button in pauseButtons) button.gameObject.SetActive(!show);
-        foreach (Button button in settingsButtons) button.gameObject.SetActive(show);
-        settingsControls.AccessibilityHeading.gameObject.SetActive(show);
+        settingsControls.SetVisible(show);
+        settingsBack.gameObject.SetActive(show);
         if (show) settingsControls.UpdateLabels();
         if (EventSystem.current != null)
         {
-            Button selectedButton = show ? settingsButtons[0] : openSettingsButton;
+            Button selectedButton = show ? settingsControls.FrameRate : openSettingsButton;
             EventSystem.current.SetSelectedGameObject(selectedButton.gameObject);
         }
+    }
+
+    //-- Back closes the achievements list first, then settings
+    private void BackFromSettings()
+    {
+        if (settingsControls.AchievementsOpen) settingsControls.BackFromAchievements();
+        else ShowSettings(false);
     }
 
     private bool PausePressed()

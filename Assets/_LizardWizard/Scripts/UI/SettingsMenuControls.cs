@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
@@ -14,8 +15,12 @@ public sealed class SettingsMenuControls
     public TMP_Text AccessibilityHeading { get; }
     public Button Arachnophobia { get; }
     public Button DyslexiaFont { get; }
+    public Button Achievements { get; }
+    public TMP_Text AchievementList { get; }
+    public Button[] Buttons { get; }
+    public bool AchievementsOpen => AchievementList.gameObject.activeSelf;
 
-    public SettingsMenuControls(Transform parent, Button template, TMP_Text headingTemplate, float buttonWidth)
+    public SettingsMenuControls(Transform parent, Button template, TMP_Text headingTemplate, float buttonWidth, Button back, Sprite achievementIcon)
     {
         displaySettings.Load();
         FrameRate = CreateButton(template, parent, "Frame Rate", () =>
@@ -51,7 +56,67 @@ public sealed class SettingsMenuControls
             AccessibilitySettings.ToggleDyslexiaFont();
             UpdateLabels();
         });
+        //-- swaps the buttons for a list of earned achievements
+        Achievements = CreateButton(template, parent, "Achievements", () =>
+        {
+            SetAchievementsOpen(true);
+            EventSystem.current?.SetSelectedGameObject(back.gameObject);
+        });
+        Buttons = new[] { FrameRate, Resolution, Arachnophobia, DyslexiaFont, Achievements };
+        AchievementList = Object.Instantiate(AccessibilityHeading, parent); //-- reuse the heading look for the list
+        AchievementList.name = "Achievements List";
+        AchievementList.text = "";
+        AchievementList.fontSize = 25f;
+        AchievementList.enableAutoSizing = true;
+        AchievementList.fontSizeMin = 18f;
+        AchievementList.fontSizeMax = 25f;
+        AchievementList.rectTransform.sizeDelta = new Vector2(buttonWidth, 230f);
+        AddGoblet(achievementIcon);
+        AchievementList.gameObject.SetActive(false);
         UpdateLabels();
+    }
+
+    //-- puts the controller highlight back on the Achievements button
+    //-- https://discussions.unity.com/t/navigation-between-menus-with-a-controller/824434
+    //-- gold goblet at the top of the achievements list, the text starts under it
+    private void AddGoblet(Sprite icon)
+    {
+        if (icon == null) return;
+        var goblet = new GameObject("Achievement Goblet", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        goblet.transform.SetParent(AchievementList.transform, false);
+        goblet.sprite = icon;
+        goblet.preserveAspect = true;
+        goblet.raycastTarget = false;
+        RectTransform rect = goblet.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(56f, 56f);
+        AchievementList.margin = new Vector4(0f, 60f, 0f, 0f);
+        AchievementList.verticalAlignment = VerticalAlignmentOptions.Top;
+    }
+
+    public void BackFromAchievements()
+    {
+        SetAchievementsOpen(false);
+        EventSystem.current?.SetSelectedGameObject(Achievements.gameObject);
+    }
+
+    public void SetVisible(bool visible)
+    {
+        SetAchievementsOpen(false);
+        foreach (var button in Buttons) button.gameObject.SetActive(visible);
+        AccessibilityHeading.gameObject.SetActive(visible);
+    }
+
+    private void SetAchievementsOpen(bool open)
+    {
+        foreach (var button in Buttons) button.gameObject.SetActive(!open);
+        AccessibilityHeading.gameObject.SetActive(!open);
+        AchievementList.gameObject.SetActive(open);
+        if (!open) return;
+
+        string earned = QuestRunner.EarnedAchievementNames;
+        AchievementList.text = string.IsNullOrEmpty(earned) ? "Achievements\n\nNone earned yet" : $"Achievements\n\n{earned}";
     }
 
     //-- copies the template, swaps its click action and lets the label shrink so long text fits
