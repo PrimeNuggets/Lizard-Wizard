@@ -21,6 +21,8 @@ public class SpellData : AttackData, ISpell
     [Header("Movement")]
     [LabelOverride("Is Movement Spell?")] public bool moveSpell = false;
     public Vector3 velocity;
+    //[LabelOverride("Alter FOV?")] public bool alterFov;
+    //public float fov;
     [Header("Prefab")]
     [Tooltip("Attach the desired prefab for the spell projectile/VFX")] public GameObject spellObj;
     public Vector3 objVelocity;
@@ -61,6 +63,11 @@ public class SpellData : AttackData, ISpell
         var player = root.GetComponent<Player>();
         if (player != null) _cost = player.trinketInventory.SpellCostTrinkets(this);
         return _cost;
+    }
+    void Fov(float val)
+    {
+        var cam = root.GetComponentInChildren<Camera>();
+        cam.fieldOfView = val;
     }
 
     public void SetElement(ISpell.Elements elmnt)
@@ -103,6 +110,7 @@ public class SpellData : AttackData, ISpell
         #region Movement
             if (moveSpell)
             {
+                //if (alterFov) Fov(fov);
                 var velocity = this.velocity; //Set here to prevent data overwriting
                 //if (rootData.GetStateType() == 'A') velocity *= 0.25f; //The lack of friction in the air requires a dampener
 

@@ -151,8 +151,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1481733617115328582}
   - {fileID: 4501922372311211906}
+  - {fileID: 1481733617115328582}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4787143997834533633
@@ -244,7 +244,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScorpionAI
   debugAttacks: 0
   entityTemplate: {fileID: 11400000, guid: 0153840c8ca1408aa85d01e5327133a6, type: 2}
-  attacks: []
+  attacks:
+  - attack: {fileID: 11400000, guid: 8830a6abe2858d0419b69b7909ef5ed3, type: 2}
+    weight: 3
+    animatorBool: scorpion_pince
+  - attack: {fileID: 11400000, guid: cadce06875f9f9c458eeaed3fe6db18b, type: 2}
+    weight: 20
+    animatorBool: scorpion_stab
   chaseSpeedMult: 0.6
   chaseReactionTime: 0.4
   chaseAccelTime: 0.75
@@ -306,6 +312,7 @@ MonoBehaviour:
   - key: 6
     value:
       maxTime: 0
+  lootTables: []
   mesh: {fileID: 1481733617115328582}
   minimapIcon: {fileID: 165134931978556468}
   panicChance: 0.35
