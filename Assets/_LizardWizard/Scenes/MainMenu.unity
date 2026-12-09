@@ -727,6 +727,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BeetleVisual
       objectReference: {fileID: 0}
+    - target: {fileID: 6967998700747220597, guid: 33d54becd43014a4c9cd7d45dbe4a4aa, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2279346138450045694, guid: 33d54becd43014a4c9cd7d45dbe4a4aa, type: 3}
       propertyPath: m_Controller
       value:
