@@ -56,7 +56,7 @@ public class PaletteReciever : MonoBehaviour
             Material material = materials[i];
             if (material == null || !material.HasProperty(EmissionColor)) continue;
 
-            material.SetColor(EmissionColor, Color.Lerp(originalEmissionColors[i], color, strength * (1f - color.a)));
+            material.SetColor(EmissionColor, Color.Lerp(originalEmissionColors[i], color, strength * color.a));
         }
     }
 
@@ -110,7 +110,7 @@ public class PaletteReciever : MonoBehaviour
 
     private void ApplyColor(Color color, float fade)
     {
-        float strength = (1f - fade) * (1f - color.a);
+        float strength = (1f - fade) * color.a;
         for (int i = 0; i < materials.Count; i++)
         {
             if (materials[i] == null) continue;

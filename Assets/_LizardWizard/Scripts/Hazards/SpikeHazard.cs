@@ -106,9 +106,12 @@ public class SpikeHazard : MonoBehaviour
                 }
                 if (pal.frames > mainPalette.frames) mainPalette = pal;
             }
+            Color tintColor = mainPalette.color;
+            float intensity = tintColor.a;
+            tintColor.a = 1f;
             ColoredVignette.Instance.Tint(
-                mainPalette.color,
-                Mathf.Clamp01((100f - mainPalette.color.a) / 100f), //Alpha is transparent at 100
+                tintColor,
+                intensity, //Alpha is transparent at 0
                 Mathf.Clamp01(damage / (target.health.GetMax() * 2/3f)),
                 mainPalette.frames / 60f
             );
