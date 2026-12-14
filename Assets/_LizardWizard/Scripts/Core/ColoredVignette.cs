@@ -33,13 +33,13 @@ namespace ScreenEffects {
         {
             material.SetFloat("_Intensity", intensity);
 
-            yield return new WaitForSecondsRealtime(duration);
+            yield return new WaitForSeconds(duration);
 
             float elapsed = 0f;
 
             while (elapsed < fadeOut)
             {
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += Time.deltaTime;
 
                 material.SetFloat("_Intensity", Mathf.Lerp(intensity, 0f, elapsed / fadeOut));
 
