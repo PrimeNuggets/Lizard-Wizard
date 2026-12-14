@@ -247,7 +247,7 @@ MonoBehaviour:
   entityTemplate: {fileID: 11400000, guid: 2bc4dca9b382c2149a96c650d6179c12, type: 2}
   attacks:
   - attack: {fileID: 11400000, guid: 0b51fb6ba1e3ecc41b0223b489d77285, type: 2}
-    weight: 10
+    weight: 5
     animatorBool: attack_swipe
   - attack: {fileID: 11400000, guid: ed77dc1cb3d1a074b81d35f1a9628a76, type: 2}
     weight: 1
@@ -257,7 +257,7 @@ MonoBehaviour:
   chaseAccelTime: 0.75
   chaseTurnSpeed: 540
   loseTargetTime: 5
-  chaseStopDistance: 1.5
+  chaseStopDistance: 2.9
   giveUpDistance: 25
   maxLeadTime: 0.75
   trackingTime: 0.5
@@ -443,6 +443,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1223126555690005243}
     m_Modifications:
+    - target: {fileID: 6376864000873388135, guid: 8971925c67929f84f8d5a52b162e37aa, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8117794926687235548, guid: 8971925c67929f84f8d5a52b162e37aa, type: 3}
       propertyPath: m_Name
       value: Mesh

@@ -6,7 +6,7 @@ public class DragonArenaGate : MonoBehaviour
     [SerializeField] private BoxCollider barrier;
     [SerializeField] private TextMesh sign;
     [SerializeField, Min(0)] private int crittersRequired = 3;
-    [SerializeField, Min(0)] private int spidersRequired = 3;
+    [SerializeField, Min(0)] private int enemiesRequired = 3;
     [SerializeField, Min(1f), Tooltip("Distance from the arena center that counts as inside. Walls sit around 26")]
     private float sealedRadius = 26.5f;
     [SerializeField, Min(1f), Tooltip("How high above the arena floor counts as inside")]
@@ -18,7 +18,7 @@ public class DragonArenaGate : MonoBehaviour
     private const string DoneColor = "#8CF07A";
 
     private int lastCritters = -1;
-    private int lastSpiders = -1;
+    private int lastEnemies = -1;
     private bool unlocked;
     private Player player;
     private Vector3 lastOutside;
@@ -38,20 +38,20 @@ public class DragonArenaGate : MonoBehaviour
         if (unlocked) return;
 
         int critters = Scoring.FindValue("npc.saved");
-        int spiders = Scoring.FindValue("spider.killed");
-        if (critters == lastCritters && spiders == lastSpiders) return;
+        int enemies = Scoring.FindValue("enemies.killed");
+        if (critters == lastCritters && enemies == lastEnemies) return;
         bool wasTrackingProgress = lastCritters >= 0;
         lastCritters = critters;
-        lastSpiders = spiders;
+        lastEnemies = enemies;
 
-        unlocked = critters >= crittersRequired && spiders >= spidersRequired;
+        unlocked = critters >= crittersRequired && enemies >= enemiesRequired;
         barrier.enabled = !unlocked;
         if (unlocked) dragon.gameObject.SetActive(true);
         sign.text = unlocked
             ? $"<color={TitleColor}><b>Dragon Arena</b></color>\n<color={DoneColor}>Entrance open</color>"
             : $"<color={TitleColor}><b>Dragon Arena</b></color>\n"
               + Requirement("Critters helped", critters, crittersRequired) + "\n"
-              + Requirement("Spiders defeated", spiders, spidersRequired);
+              + Requirement("Enemies defeated", enemies, enemiesRequired);
         if (unlocked)
         {
             if (wasTrackingProgress && AudioManager.instance != null)

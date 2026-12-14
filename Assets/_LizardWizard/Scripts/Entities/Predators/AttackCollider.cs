@@ -166,6 +166,10 @@ public class AttackCollider : MonoBehaviour
             //otherData.velocity += ; //Apply after pausetime
         }
 
+        if (damage > 0f && attack.flags.Contains("bounce_off_target"))
+        {
+            BounceOffTarget(otherData);
+        }
         entityData.BeginHitTime(attack.hitTime);
 
         //=========================================
@@ -187,6 +191,29 @@ public class AttackCollider : MonoBehaviour
         // End of Hit
         //=========================================
         if (attack.type == AttackData.AttackType.OneHit) hitOver = true;
+    }
+    private void BounceOffTarget(Entity target)
+    {
+        if (entityData.attackBounced) return;
+        entityData.attackBounced = true;
+
+        Vector3 away = entityData.entChar.bounds.center - target.entChar.bounds.center;
+
+        if (away.sqrMagnitude < 0.001f)
+        {
+            away = -entity.transform.forward;
+            away.y = 0f;
+        }
+        away.Normalize();
+
+        const float bounceHeight = 1.5f;
+        const float retreatSpeed = 7f;
+        float gravity = Mathf.Abs(new Movement.Physics().applyGravity(0f, 1f));
+        Vector3 bounceVel = away * retreatSpeed;
+        bounceVel.y = Mathf.Sqrt(2f * gravity * bounceHeight);
+        
+        entityData.momentum = bounceVel - entityData.storedMomentum;
+        entityData.SetStateType('A', true);
     }
 
     void OnTriggerEnter(Collider other)

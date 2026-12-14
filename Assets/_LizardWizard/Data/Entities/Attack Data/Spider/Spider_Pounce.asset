@@ -16,14 +16,18 @@ MonoBehaviour:
   attackName: Pounce
   type: 0
   anim: {fileID: 7400000, guid: c8e245a67ee5df4418576ac434f286c7, type: 2}
-  cooldown: 4
   facingOffset: 0
-  power: 20
+  cooldown: 4
+  power: 15
   knockback: {x: 0, y: -5, z: 5}
-  range: 7
-  hitTime: 20
+  range: 10
+  hitTime: 15
   pauseTime: 10
   recoverTime: 17
+  moveType: 1
+  jumpMod: 0.3
+  speedMod: 1.5
+  lungeDuration: 0.15
   drainWater: 0
   palFX:
   - color: {r: 1, g: 1, b: 1, a: 1}
@@ -36,7 +40,7 @@ MonoBehaviour:
     fadeOut: 1
     blink: 1
     blinksPerSecond: 6
+  projectiles: []
   flags:
-  - full_jump
   - no_animtime
   - bounce_off_target

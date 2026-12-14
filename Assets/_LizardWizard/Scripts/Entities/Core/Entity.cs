@@ -150,6 +150,8 @@ public class Entity : ScriptableObject
     }
     [NonSerialized] public StatusEffects status;
 
+    [NonSerialized] public bool attackBounced;
+
     public bool IsHurt => hurtActive;
     public bool IsHitPaused => hitPaused;
 

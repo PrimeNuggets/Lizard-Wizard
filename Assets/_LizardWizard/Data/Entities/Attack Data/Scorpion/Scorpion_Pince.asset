@@ -16,14 +16,18 @@ MonoBehaviour:
   attackName: Pince
   type: 0
   anim: {fileID: 7400000, guid: ba524d018092afc4fb0c7e1797583983, type: 2}
-  cooldown: 0.5
   facingOffset: 0
+  cooldown: 0.5
   power: 15
   knockback: {x: 0, y: 0, z: 5}
-  range: 2
+  range: 1.6
   hitTime: 5
   pauseTime: 12
   recoverTime: 17
+  moveType: 0
+  jumpMod: 1
+  speedMod: 1
+  lungeDuration: 0.15
   drainWater: 0
   palFX:
   - color: {r: 1, g: 1, b: 1, a: 1}
@@ -36,4 +40,6 @@ MonoBehaviour:
     fadeOut: 1
     blink: 1
     blinksPerSecond: 6
-  flags: []
+  projectiles: []
+  flags:
+  - preserve_momentum

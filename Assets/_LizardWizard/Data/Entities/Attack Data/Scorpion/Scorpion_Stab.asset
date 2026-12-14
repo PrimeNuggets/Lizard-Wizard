@@ -16,14 +16,18 @@ MonoBehaviour:
   attackName: Stab
   type: 0
   anim: {fileID: 7400000, guid: f6a807bd0c476b84c8b27fc642d8d33b, type: 2}
-  cooldown: 2
   facingOffset: 0
+  cooldown: 2
   power: 20
   knockback: {x: 0, y: -2, z: 10}
-  range: 3
+  range: 2
   hitTime: 8
   pauseTime: 15
   recoverTime: 12
+  moveType: 2
+  jumpMod: 1
+  speedMod: 2
+  lungeDuration: 0.7
   drainWater: 0
   palFX:
   - color: {r: 1, g: 1, b: 1, a: 1}
@@ -36,5 +40,6 @@ MonoBehaviour:
     fadeOut: 1
     blink: 1
     blinksPerSecond: 6
+  projectiles: []
   flags:
-  - lunge
+  - preserve_momentum
