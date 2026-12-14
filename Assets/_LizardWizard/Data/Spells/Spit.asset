@@ -26,12 +26,12 @@ MonoBehaviour:
   recoverTime: 6
   drainWater: 0
   palFX:
-  - color: {r: 1, g: 1, b: 1, a: 0}
+  - color: {r: 1, g: 1, b: 1, a: 1}
     frames: 2
     fadeOut: 0
     blink: 0
     blinksPerSecond: 6
-  - color: {r: 0, g: 0.82474124, b: 1, a: 0}
+  - color: {r: 0, g: 0.82474124, b: 1, a: 0.5019608}
     frames: 10
     fadeOut: 1
     blink: 0

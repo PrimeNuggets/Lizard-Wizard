@@ -3,6 +3,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using static DebugHandler;
+using ScreenEffects;
 
 [RequireComponent(typeof(Collider))]
 public class ProjectileCollider : AttackCollider
@@ -50,7 +51,9 @@ public class ProjectileCollider : AttackCollider
         if (projectile != null && projectile.data != null) attack = projectile.data;
         if (attackOverride != null) attack = attackOverride;
         Aspect.aspect enemyType = enemy.GetComponent<Aspect>().aspectName;
+        bool screenVignette = enemyType == Aspect.aspect.Player;
         if (attack == null) return;
+        float damage = attack.power;
         //Debug.Log("Applying hit: " + attack.name);
 
         //=========================================
@@ -60,10 +63,29 @@ public class ProjectileCollider : AttackCollider
 
         if (reciever != null) reciever.Inflict(attack.palFX);
 
+        if (screenVignette)
+        {
+            PaletteFX mainPalette = null;
+            foreach(var pal in attack.palFX)
+            {
+                if (mainPalette == null)
+                {
+                    mainPalette = pal;
+                    continue;
+                }
+                if (pal.frames > mainPalette.frames) mainPalette = pal;
+            }
+            ColoredVignette.Instance.Tint(
+                mainPalette.color,
+                Mathf.Clamp01((100f - mainPalette.color.a) / 100f), //Alpha is transparent at 100
+                Mathf.Clamp01(damage / (otherData.health.GetMax() * 2/3f)),
+                mainPalette.frames / 60f
+            );
+        }
+
         //=========================================
         // Damage
         //=========================================
-        float damage = attack.power;
         //if (moveGuarded && !attack.flags.Contains("unguardable")) damage *= AttackData.GUARD_DAMAGE_REDUCTION;
         //-- open weak spots (dragon mouth/wings) take bonus damage
         WeakSpot weakSpot = struck != null ? struck.GetComponent<WeakSpot>() : null;
