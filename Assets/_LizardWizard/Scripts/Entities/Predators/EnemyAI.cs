@@ -397,6 +397,21 @@ public abstract class EnemyAI : MonoBehaviour
         Destroy(gameObject);
     }
 
+    public string GetEnemyType()
+    {
+        switch (this)
+        {
+            case DragonBoss:
+                return "dragon";
+            case ScorpionAI:
+                return "scorpion";
+            case SpiderAI:
+                return "spider";
+            default:
+                return "";
+        }
+    }
+
     void OnDisable()
     {
         #region Entity Processing
@@ -710,7 +725,7 @@ public abstract class EnemyAI : MonoBehaviour
             OnPlayerDetected();
         }
         protected abstract void OnPlayerDetected();
-
+        //---------------------------------------------------------
         private void ShowReaction(bool detected)
         {
             if (reactionFloater == null)
@@ -875,10 +890,11 @@ public abstract class EnemyAI : MonoBehaviour
             if (attacker == null || attacker.aspectName != Aspect.aspect.Player) return;
             if (entityData.health.GetCurrent() <= 0f)
             {
-                if (!deathCredited && this is SpiderAI)
+                if (!deathCredited)
                 {
                     deathCredited = true;
-                    Scoring.AddValue("spider.killed", 1);
+                    Scoring.AddValue("enemies.killed", 1);
+                    if (GetEnemyType() != "") Scoring.AddValue($"enemies.{GetEnemyType()}.killed", 1);
                 }
                 return;
             }
@@ -899,7 +915,7 @@ public abstract class EnemyAI : MonoBehaviour
             aggroPending = false;
             minimapIcon.SetActive(false);
         }
-
+        //---------------------------------------------------------
         protected void ResetEncounterAI()
         {
             currentState?.Exit();

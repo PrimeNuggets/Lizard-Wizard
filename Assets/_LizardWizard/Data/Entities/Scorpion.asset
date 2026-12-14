@@ -13,17 +13,27 @@ MonoBehaviour:
   m_Name: Scorpion
   m_EditorClassIdentifier: Assembly-CSharp::Entity
   health:
-    max: 10
+    max: 7
   water:
     max: 0
   speed:
-    max: 7
+    max: 20
   jumpHeight:
-    max: 10
+    max: 5
+  superArmor: 0
+  useSpeedRamp: 0
+  crawlSpeed: {x: 0.35, y: 1}
+  crawlChargeSpeed: 1.5
+  slideChargeTime: 0.75
+  fullPushTilt: 0.9
+  crawlAcceleration: 4
+  slideAcceleration: 30
   noiseChannel: {fileID: 0}
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
   groundProbeDist: 0.3
+  groundSnapDistance: 0
   modelTurnSpeed: 540
+  modelTurnSmoothing: 0
   groundContactDelay: 0.08

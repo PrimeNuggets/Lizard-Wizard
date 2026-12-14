@@ -2,6 +2,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using static DebugHandler;
+using ScreenEffects;
 
 [RequireComponent(typeof(Collider))]
 public class AttackCollider : MonoBehaviour
@@ -66,7 +67,9 @@ public class AttackCollider : MonoBehaviour
         }
         if (attackOverride != null) attack = attackOverride;
         Aspect.aspect enemyType = enemy.GetComponent<Aspect>().aspectName;
+        bool screenVignette = enemyType == Aspect.aspect.Player;
         if (attack == null) return;
+        float damage = attack.power;
         //Debug.Log("Applying hit: " + attack.name);
 
         //=========================================
@@ -76,10 +79,32 @@ public class AttackCollider : MonoBehaviour
 
         if (reciever != null) reciever.Inflict(attack.palFX);
 
+        if (screenVignette)
+        {
+            PaletteFX mainPalette = null;
+            foreach(var pal in attack.palFX)
+            {
+                if (mainPalette == null)
+                {
+                    mainPalette = pal;
+                    continue;
+                }
+                if (pal.frames > mainPalette.frames) mainPalette = pal;
+            }
+            Color tintColor = mainPalette.color;
+            float intensity = tintColor.a;
+            tintColor.a = 1f;
+            ColoredVignette.Instance.Tint(
+                tintColor,
+                intensity, //Alpha is transparent at 0
+                Mathf.Clamp01(damage / (otherData.health.GetMax() * 2/3f)),
+                mainPalette.frames / 60f
+            );
+        }
+
         //=========================================
         // Damage
         //=========================================
-        float damage = attack.power;
         //if (moveGuarded && !attack.flags.Contains("unguardable")) damage *= AttackData.GUARD_DAMAGE_REDUCTION;
         //-- open weak spots (dragon mouth/wings) take bonus damage
         WeakSpot weakSpot = struck != null ? struck.GetComponent<WeakSpot>() : null;
@@ -141,6 +166,10 @@ public class AttackCollider : MonoBehaviour
             //otherData.velocity += ; //Apply after pausetime
         }
 
+        if (damage > 0f && attack.flags.Contains("bounce_off_target"))
+        {
+            BounceOffTarget(otherData);
+        }
         entityData.BeginHitTime(attack.hitTime);
 
         //=========================================
@@ -162,6 +191,29 @@ public class AttackCollider : MonoBehaviour
         // End of Hit
         //=========================================
         if (attack.type == AttackData.AttackType.OneHit) hitOver = true;
+    }
+    private void BounceOffTarget(Entity target)
+    {
+        if (entityData.attackBounced) return;
+        entityData.attackBounced = true;
+
+        Vector3 away = entityData.entChar.bounds.center - target.entChar.bounds.center;
+
+        if (away.sqrMagnitude < 0.001f)
+        {
+            away = -entity.transform.forward;
+            away.y = 0f;
+        }
+        away.Normalize();
+
+        const float bounceHeight = 1.5f;
+        const float retreatSpeed = 7f;
+        float gravity = Mathf.Abs(new Movement.Physics().applyGravity(0f, 1f));
+        Vector3 bounceVel = away * retreatSpeed;
+        bounceVel.y = Mathf.Sqrt(2f * gravity * bounceHeight);
+        
+        entityData.momentum = bounceVel - entityData.storedMomentum;
+        entityData.SetStateType('A', true);
     }
 
     void OnTriggerEnter(Collider other)

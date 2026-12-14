@@ -1,4 +1,5 @@
 using UnityEngine;
+using ScreenEffects;
 
 //-- rework of xaviers spikes from his Heal-N-Hazards kit, his were 2d only so they couldnt hit the lizard
 //-- still uses his Hazard asset for the damage numbers. goes on the cacti with a trigger collider
@@ -91,6 +92,29 @@ public class SpikeHazard : MonoBehaviour
         if (damage > 0f && lizard.TryGetComponent(out PaletteReciever reciever))
         {
             reciever.Inflict(palFXs);
+        }
+
+        if (lizard.TryGetComponent(out Aspect aspect) && aspect.aspectName == Aspect.aspect.Player)
+        {
+            PaletteFX mainPalette = null;
+            foreach(var pal in palFXs)
+            {
+                if (mainPalette == null)
+                {
+                    mainPalette = pal;
+                    continue;
+                }
+                if (pal.frames > mainPalette.frames) mainPalette = pal;
+            }
+            Color tintColor = mainPalette.color;
+            float intensity = tintColor.a;
+            tintColor.a = 1f;
+            ColoredVignette.Instance.Tint(
+                tintColor,
+                intensity, //Alpha is transparent at 0
+                Mathf.Clamp01(damage / (target.health.GetMax() * 2/3f)),
+                mainPalette.frames / 60f
+            );
         }
         if (lizard.TryGetComponent(out WaterLevelPercentScore waterLevel)) waterLevel.DisplayGraphic(recoverFrames);
     }

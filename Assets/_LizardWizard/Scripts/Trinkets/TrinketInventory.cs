@@ -30,6 +30,8 @@ public class TrinketInventory : MonoBehaviour
         }
 
         playerTrinkets.Add(new InventorySlot(_trinket));
+        Scoring.AddValue("trinkets", 1);
+        Scoring.AddValue($"trinkets.{_trinket.internalName}", 1);
         onInventoryChanged.Invoke();
     }
     void FixedUpdate()

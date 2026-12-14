@@ -9,6 +9,8 @@ public class AttackState : EnemyState
     private Vector3 lungeDirection;
     private float lungeTimeRemaining;
     private float lungeDistanceRemaining;
+    private Entity data => enemy.entityData;
+    private AttackData attack => enemy.currentAttack;
     public AttackState(EnemyAI enemy) : base(enemy)
     {
     }
@@ -19,35 +21,38 @@ public class AttackState : EnemyState
     {
         airborne = false;
         endsOnLanding = false;
+        data.attackBounced = false;
         if (enemy.Target != null)
         {
             Vector3 direction = enemy.Target.transform.position - enemy.transform.position;
             direction.y = 0f;
             if (direction.sqrMagnitude > 0.0001f)
             {
-                Vector3 offsetDirection = Quaternion.AngleAxis(enemy.currentAttack.facingOffset, Vector3.up) * direction.normalized;
-                enemy.entityData.SetAttackFacing(offsetDirection);
+                Vector3 offsetDirection = Quaternion.AngleAxis(attack.facingOffset, Vector3.up) * direction.normalized;
+                data.SetAttackFacing(offsetDirection);
             }
         }
-        if (enemy.currentAttack.flags.Contains("lunge"))
+        lungeTimeRemaining = 0f;
+        switch (attack.GetMovementType())
         {
-            var fwd = UnityEngine.Vector3.ProjectOnPlane(enemy.entityData.entObj.transform.forward, UnityEngine.Vector3.up).normalized;
+            case 'l':
+                BeginLunge();
+                break;
+            case 'j':
+                endsOnLanding = attack.flags.Contains("no_animtime");
+                var gravity = physics.applyGravity(0f, 1f);
+                data.jumpHeight.Set(data.jumpHeight.GetMax() * attack.jumpMod);
 
-            enemy.entityData.ApplyMove(new Vector2(fwd.x, fwd.z) * enemy.entityData.speed.GetCurrent() * 2f, false);
+                data.PlayJump(gravity);
+
+                if (enemy.Target != null)
+                {
+                    AimJump(enemy.Target.transform.position, gravity);
+                }
+                break;
         }
-        if (enemy.currentAttack.flags.Contains("jump"))
-        {
-            endsOnLanding = enemy.currentAttack.flags.Contains("no_animtime");
-            var gravity = physics.applyGravity(0f, 1f);
-            enemy.entityData.PlayJump(gravity);
 
-            if (enemy.Target != null)
-            {
-                AimJump(enemy.Target.transform.position, gravity);
-            }
-        }
-
-        enemy.entityData.animator.SetBool(enemy.currentAttackEntry.animatorBool, true);
+        data.animator.SetBool(enemy.currentAttackEntry.animatorBool, true);
 
         //Change state times & cooldowns depending on the attack
         if (!enemy.actionStateTimes.TryGetValue(EnemyAI.AIStates.Attack, out var timer))
@@ -55,17 +60,26 @@ public class AttackState : EnemyState
             timer = new EnemyAI.StateTimer();
             enemy.actionStateTimes[EnemyAI.AIStates.Attack] = timer;
         }
-        timer.maxTime = enemy.currentAttack.anim.length;
+        timer.maxTime = attack.anim.length;
         enemy.stateTimer = timer;
 
-        enemy.prevAttack = enemy.currentAttack.attackId;
+        enemy.prevAttack = attack.attackId;
     }
     public override Vector2 Tick()
     {
+        switch (attack.GetMovementType())
+        {
+            case 'j':
+                SteerJump();
+                break;
+            case 'l':
+                TickLunge();
+                break;
+        }
         bool finished;
         if (endsOnLanding)
         {
-            bool grounded = enemy.entityData.entChar.isGrounded;
+            bool grounded = data.entChar.isGrounded;
             if (!grounded) airborne = true;
 
             finished = airborne && grounded;
@@ -76,7 +90,7 @@ public class AttackState : EnemyState
 
         if (finished)
         {
-            enemy.entityData.animator.SetBool(enemy.currentAttackEntry.animatorBool, false);
+            data.animator.SetBool(enemy.currentAttackEntry.animatorBool, false);
 
             if (!enemy.IsOnCooldown(EnemyAI.AIStates.Chase))
             {
@@ -90,14 +104,22 @@ public class AttackState : EnemyState
     }
     public override void Exit()
     {
-        enemy.StartAttackCooldown(enemy.currentAttack);
+        switch (attack.GetMovementType())
+        {
+            case 'l':
+                data.momentum.x = -data.storedMomentum.x;
+                data.momentum.z = -data.storedMomentum.z;
+                break;
+        }
+        lungeTimeRemaining = 0f;
+        enemy.StartAttackCooldown(attack);
         
-        enemy.entityData.attackFacingLocked = false;
-        enemy.entityData.animator.SetBool(enemy.currentAttackEntry.animatorBool, false);
+        data.attackFacingLocked = false;
+        data.animator.SetBool(enemy.currentAttackEntry.animatorBool, false);
     }
     private void AimJump(Vector3 targetPosition, float gravity)
     {
-        CharacterController attackerController = enemy.entityData.entChar;
+        CharacterController attackerController = data.entChar;
 
         CharacterController targetController = enemy.Target.GetComponentInParent<CharacterController>();
 
@@ -114,9 +136,9 @@ public class AttackState : EnemyState
         // Ensure the arc clears the target's top by at least 0.25 units.
         float minimumRise = Mathf.Max(0f, heightDifference) + 0.25f;
 
-        float verticalSpeed = Mathf.Max(enemy.entityData.momentum.y, Mathf.Sqrt(2f * gravityStrength * minimumRise));
+        float verticalSpeed = Mathf.Max(data.momentum.y, Mathf.Sqrt(2f * gravityStrength * minimumRise));
 
-        enemy.entityData.momentum.y = verticalSpeed;
+        data.momentum.y = verticalSpeed;
 
         // Descending time at which the spider's feet reach target height.
         float discriminant = (verticalSpeed * verticalSpeed) - (2f * gravityStrength * heightDifference);
@@ -128,8 +150,7 @@ public class AttackState : EnemyState
             Vector3 targetVelocity = targetController.velocity;
             targetVelocity.y = 0;
 
-            float predictionTime = Mathf.Min(flightTime, 0.6f);
-            landingPoint += targetVelocity * predictionTime;
+            landingPoint += targetVelocity * flightTime;
         }
 
         Vector3 horizontalDistance = landingPoint - attackerController.bounds.center;
@@ -137,16 +158,91 @@ public class AttackState : EnemyState
         horizontalDistance.y = 0f;
 
         Vector3 horizontalVelocity = horizontalDistance / Mathf.Max(flightTime, 0.001f);
+        float maxSpeed = data.speed.GetCurrent() * attack.speedMod;
+        horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, maxSpeed);
 
-        enemy.entityData.momentum.x = horizontalVelocity.x - enemy.entityData.storedMomentum.x;
-        enemy.entityData.momentum.z = horizontalVelocity.z - enemy.entityData.storedMomentum.z;
+        data.momentum.x = horizontalVelocity.x - data.storedMomentum.x;
+        data.momentum.z = horizontalVelocity.z - data.storedMomentum.z;
+    }
+    private void SteerJump()
+    {
+        if (enemy.Target == null) return;
+        if (data.attackBounced) return;
+
+        float verticalSpeed = data.momentum.y;
+        if (verticalSpeed <= 0f) return;
+
+        float gravity = Mathf.Abs(physics.applyGravity(0f, 1f));
+        if (gravity < 0.0001f) return;
+
+        var targetController = enemy.Target.GetComponentInParent<CharacterController>();
+        if (targetController == null) return;
+
+        Vector3 targetPos = targetController.bounds.center;
+        float targetHeight = targetController.bounds.max.y;
+
+        float heightDiff = targetHeight - data.entChar.bounds.min.y;
+        float discriminant = verticalSpeed * verticalSpeed - 2 * gravity * heightDiff;
+        if (discriminant < 0f) return;
+
+        float remainingTime = (verticalSpeed + Mathf.Sqrt(discriminant)) / gravity;
+        if (remainingTime < 0.05f) return;
+
+        Vector3 targetVel = targetController.velocity;
+        targetVel.y = 0f;
+        targetPos += targetVel * remainingTime;
+        Vector3 offset = targetPos - data.entChar.bounds.center;
+        offset.y = 0f;
+
+        float maxSpeed = data.speed.GetCurrent() * attack.speedMod;
+        Vector3 desiredVel = Vector3.ClampMagnitude(offset / remainingTime, maxSpeed);
+        Vector3 currentVel = data.momentum + data.storedMomentum;
+        currentVel.y = 0f;
+
+        const float steeringAccel = 12f;
+        Vector3 steeredVel = Vector3.MoveTowards(currentVel, desiredVel, steeringAccel * Time.fixedDeltaTime);
+        data.momentum.x = steeredVel.x - data.storedMomentum.x;
+        data.momentum.z = steeredVel.z - data.storedMomentum.z;
     }
     private void BeginLunge()
     {
+        if (enemy.Target == null) return;
+        Vector3 offset = enemy.Target.transform.position - enemy.transform.position;
+        offset.y = 0;
+        lungeDirection = offset.normalized;
         
+        var targetCtrl = enemy.Target.GetComponentInParent<CharacterController>();
+
+        float stopDist = data.entChar.radius + targetCtrl.radius + 0.15f;
+
+        lungeDistanceRemaining = Mathf.Max(0, offset.magnitude - stopDist);
+
+        lungeTimeRemaining = attack.lungeDuration;
     }
     private void TickLunge()
     {
+        if (data.attackBounced)
+        {
+            lungeTimeRemaining = 0f;
+            return;
+        }
         
+        Vector3 horizontalVel = Vector3.zero;
+
+        if (lungeTimeRemaining > 0f)
+        {
+            float dt = Time.fixedDeltaTime;
+            float speed = data.speed.GetCurrent() * attack.speedMod;
+
+            float travel = Mathf.Min(speed * Mathf.Min(dt, lungeTimeRemaining, Mathf.Max(lungeDistanceRemaining, 0f)));
+
+            horizontalVel = lungeDirection * (travel / dt);
+
+            lungeDistanceRemaining = Mathf.Max(0f, lungeDistanceRemaining - travel);
+            lungeTimeRemaining = Mathf.Max(0f, lungeTimeRemaining - dt);
+        }
+
+        data.momentum.x = horizontalVel.x - data.storedMomentum.x;
+        data.momentum.z = horizontalVel.z - data.storedMomentum.z;
     }
 }

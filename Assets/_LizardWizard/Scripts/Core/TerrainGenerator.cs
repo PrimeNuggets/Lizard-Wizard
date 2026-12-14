@@ -26,7 +26,7 @@ public class TerrainGenerator : MonoBehaviour
         [Tooltip("Minimum distance from other prop")] public float minDist = 50f;
         public float radius = 500f;
         public int maxCount = 1000;
-        [Min(0), Tooltip("How far the landmark sinks into the sand, in meters.")] public float buryDepth;
+        [Tooltip("How far the landmark sinks into the sand, in meters.")] public float buryDepth;
         [Min(0), Tooltip("Radius of level ground under a landmark, in terrain units.")] public int flatRadius;
     }
     private int width = 1024;

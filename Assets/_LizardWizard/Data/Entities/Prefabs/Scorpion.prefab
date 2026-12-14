@@ -247,10 +247,10 @@ MonoBehaviour:
   attacks:
   - attack: {fileID: 11400000, guid: 8830a6abe2858d0419b69b7909ef5ed3, type: 2}
     weight: 3
-    animatorBool: scorpion_pince
+    animatorBool: attack_pince
   - attack: {fileID: 11400000, guid: cadce06875f9f9c458eeaed3fe6db18b, type: 2}
     weight: 20
-    animatorBool: scorpion_stab
+    animatorBool: attack_stab
   chaseSpeedMult: 0.6
   chaseReactionTime: 0.4
   chaseAccelTime: 0.75

@@ -1,12 +1,3 @@
-/*
-using UnityEngine;
-using TMPro;
-using UnityEngine.InputSystem;
-using UnityEngine.UI;
-using System;
-using static Entity;
-*/
-
 using UnityEngine;
 using TMPro;
 using UnityEngine.InputSystem;
@@ -18,6 +9,7 @@ using System.Threading.Tasks;
 using System.Collections;
 using static Aspect;
 using System.Collections.Generic;
+using ScreenEffects;
 
 public class WaterLevelPercentScore : MonoBehaviour
 {
@@ -25,13 +17,6 @@ public class WaterLevelPercentScore : MonoBehaviour
     //Entity Data
     [NonSerialized] public Entity entityData;
     [NonSerialized] public Aspect aspect;
-    //=============
-    //Water Capacity
-    //[NonSerialized] public float water;
-    //[SerializeField] public Stat water;
-    //[SerializeField] public Stat health;
-    //[SerializeField] public Terrain terrain;
-    //None of the above variables are referenced. therefore unneeded - Xavier
     //=========================================
 
 
@@ -306,6 +291,10 @@ public class WaterLevelPercentScore : MonoBehaviour
             //IsRegenWater = true;
             IsNearWaterSource = true;
             WaterGain();
+            ColoredVignette.Instance?.Tint(
+                new Color(0.1f, 0.45f, 1f, 1f),
+                0.4f
+            );
             if (!TutorialHints.IsDone(TutorialStep.OasisRefill))
             {
                 oasisHintTime += Time.deltaTime;

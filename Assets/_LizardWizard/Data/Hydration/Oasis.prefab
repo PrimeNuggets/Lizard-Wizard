@@ -550,7 +550,7 @@ CapsuleCollider:
   m_Radius: 0.009956999
   m_Height: 0.019914
   m_Direction: 2
-  m_Center: {x: -0.0000000010596382, y: 0.00004647891, z: 0}
+  m_Center: {x: -0.0000000010596382, y: 0.00004647891, z: -0.003}
 --- !u!1 &1505398021020022361
 GameObject:
   m_ObjectHideFlags: 0
