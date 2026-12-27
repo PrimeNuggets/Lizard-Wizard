@@ -40,6 +40,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Angle: 10.47
+    - _QueueControl: 0
     - _ScaleOut: 1
     - _WaterDensity: 4.74
     - _WaterMotionSpeed: 1.21

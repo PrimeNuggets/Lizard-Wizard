@@ -18,6 +18,7 @@ using System.Threading.Tasks;
 using System.Collections;
 using static Aspect;
 using System.Collections.Generic;
+using static UnityEngine.EventSystems.EventTrigger;
 
 public class WaterLevelPercentScore : MonoBehaviour
 {
@@ -45,6 +46,7 @@ public class WaterLevelPercentScore : MonoBehaviour
     private Player player;
     private Collider playerCollider;
     public Collider OasisCollider;
+    public ParticleSystem hitParticleEffect;
     //Colliders don't need to be public since they grab the appropriate versions dynamically - Xavier
     public Image WaterMeter;
 
@@ -89,6 +91,7 @@ public class WaterLevelPercentScore : MonoBehaviour
         playerController = entityData.entChar; //entChar already obtains the character controller - Xavier
         player = GetComponent<Player>();
         OasisCollider = GetComponent<Collider>(); //May want to handle this in the oasis rather than the player if oasis will be spawned
+        //hitParticleEffect = GetComponent<ParticleSystem>();
         HeartShieldIcon.gameObject.SetActive(true);
         HeartFrailIcon.gameObject.SetActive(false);
         HeartBrokenIcon.gameObject.SetActive(false);
@@ -371,14 +374,25 @@ public class WaterLevelPercentScore : MonoBehaviour
         {
             AudioManager.instance.PlaySFX("PlayerHit");
             if (UnityEngine.Random.value < 0.2f)
-                AudioManager.instance.PlaySFX("PlayerHurtCry");
+                AudioManager.instance.PlaySFX("PlayerHurtCry");          
         }
+
+        //PlayerDisplayParticle();
 
         if (Water() > WaterNearEmptyValue) DisplayShield();
         if (Water() <= 0 && !IsHeartShieldBroken) DisplayHealth();
         if (Water() <= 0 && entityData.health.GetCurrent() <= 0f) DisplayEmptyHealth();
         DisplayDamagedHealth();
         StartCoroutine(HeartIconDisplayTimer(time / 60f));
+    }
+
+    public void PlayerDisplayParticle()
+    {
+
+        //Vector3 hitParticlePoint = player.transform.position;
+        //hitParticleEffect.HitFXSpawn(hitParticlePoint);
+        ParticleSystem hitParticleSpawnAtPoint = Instantiate(hitParticleEffect, transform.position, Quaternion.identity);
+        //hitParticleEffect.Play();
     }
 
     public void MortalDanger()

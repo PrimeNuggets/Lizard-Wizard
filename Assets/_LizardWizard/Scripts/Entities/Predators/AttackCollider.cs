@@ -2,6 +2,7 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using static DebugHandler;
+//using static ParticleFXManager;
 
 [RequireComponent(typeof(Collider))]
 public class AttackCollider : MonoBehaviour
@@ -155,6 +156,7 @@ public class AttackCollider : MonoBehaviour
             case Aspect.aspect.Player:
                 var waterLevel = enemy.GetComponent<WaterLevelPercentScore>();
                 waterLevel.DisplayGraphic(attack.recoverTime);
+                waterLevel.PlayerDisplayParticle();
                 break;
         }
 
@@ -196,6 +198,9 @@ public class AttackCollider : MonoBehaviour
             //Debug.Log(gameObj.name + " is currently invulnerable");
             return;
         }
+
         ApplyHit(otherData, gameObj, other);
     }
+
+
 }
